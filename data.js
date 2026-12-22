@@ -97,3 +97,37 @@ pay off|membuahkan hasil|All that practice is going to pay off.
 largely|sebagian besar|It's largely a matter of confidence.
 I'm looking forward to it.|Aku menantikannya|Dinner on Saturday? I'm looking forward to it.`]
 ];
+
+// Tanya jawab per hari: pertanyaan | ungkapan target | contoh jawaban
+const QA = [`
+Hey! How's it going?|can't complain|I can't complain. How about you?
+You're new here, right? How are things?|settling in|Yes, I'm still settling in, but everyone's been really nice.
+We haven't talked in ages! What's new?|long time no see|Long time no see! I moved to New York last month.
+Do you want to grab coffee this week?|catch up|Sure, I'd love to catch up.
+I have to run. Nice talking to you!|great chatting with you|It was great chatting with you. Take it easy!`,`
+Why are you late this morning?|stuck in traffic|Sorry, I was stuck in traffic.
+Excuse me, how can I get to Times Square from here?|hop on|Just hop on the downtown train.
+How far is the grocery store?|within walking distance|It's within walking distance, just a couple of blocks.
+Where should I stop the car?|drop me off|You can drop me off at the corner.
+Where are you headed after work?|heading uptown|I'm heading uptown to see a friend.`,`
+Hi there! Can I help you find anything?|just browsing|No thanks, I'm just browsing.
+These jeans come in medium and large. What do you think?|try it on|The medium looks good. Can I try it on?
+Why don't you eat out much these days?|cutting back|I'm cutting back on eating out to save money.
+This jacket doesn't fit. What would you like to do?|get a refund|I'd like to get a refund, please.
+Who's paying for lunch today?|it's on me|Don't worry about it, it's on me.`,`
+What seems to be the problem in the kitchen?|clogged|The sink is clogged again.
+Why can't we wash the dishes?|run out of|We've run out of dish soap.
+Did you take out the trash last night?|slipped my mind|Sorry, it slipped my mind. I'll do it now.
+Are you happy with your new apartment?|signed a|Yes, I just signed a one-year lease.
+The house is a mess. What should we do?|pitch in|If we all pitch in, we'll finish quickly.`,`
+You don't look well. Are you okay?|under the weather|I'm feeling a bit under the weather.
+How can I help you at the clinic today?|make an appointment|I'd like to make an appointment, please.
+This bank form is confusing, isn't it?|walk me through|It is. Could you walk me through it?
+Will you make it to your shift today?|call in sick|No, I have to call in sick today.
+Why are you calling the office again?|follow up|I'm calling to follow up on my application.`,`
+Can you work a double shift on Friday?|get back to you|I'll get back to you on that by tonight.
+So we start at seven tomorrow, right?|same page|Yes, we're on the same page.
+Did you hear the manager quit?|didn't see that coming|Wow, I didn't see that coming.
+Want to go out tonight?|i'd rather|To be honest, I'd rather stay in.
+Do you think your English is getting better?|pay off|Yes, all that practice is starting to pay off.`
+].map(t=>t.trim().split('\n').map(l=>l.split('|')));
