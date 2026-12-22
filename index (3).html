@@ -1,0 +1,180 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpeakUS</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0b1f3a">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f3f5f9;color:#14213d;padding-bottom:80px}
+header{background:#0b1f3a;color:#fff;padding:18px 16px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#ffd166;font-size:14px}
+main{max-width:640px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px #0001}
+a{color:inherit;text-decoration:none;display:block}small{color:#667}
+button,select,input{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:#e8edf5;color:#14213d}
+button.p{background:#0b1f3a;color:#fff}button.g{background:#1b8a5a;color:#fff}button.r{background:#c0392b;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1}
+.big{font-size:26px;font-weight:700;text-align:center;margin:20px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd}
+nav a{flex:1;text-align:center;padding:12px;font-size:13px}
+</style></head><body>
+<header><h1>🇺🇸 SpeakUS</h1><p id="stat"></p></header><main id="app"></main>
+<nav><a href="#">🏠 Materi</a><a href="#talk">&#128483; Talk</a><a href="#review">🔁 Ulang</a><a href="#all">🔍 Semua</a><a href="#set">⚙️ Setting</a></nav>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s), KEY='speakus';
+const ITEMS=DAYS.flatMap(([,t],d)=>t.trim().split('\n').map((l,i)=>{const [en,id,ex]=l.split('|');return{k:d+'-'+i,d,en,id,ex}}));
+let S={p:{},done:{},dates:[],rate:0.9,voice:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+let queue=[],pos=0,shown=false,playing=0;
+function say(text,rate=S.rate){return new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;
+ const v=speechSynthesis.getVoices().find(v=>v.name===S.voice)||speechSynthesis.getVoices().find(v=>/en[-_]US/i.test(v.lang));
+ if(v)u.voice=v;u.onend=u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u)})}
+let rec=null,mr=null,mine='',run=0;
+const stop=()=>{playing=0;run++;speechSynthesis.cancel();if(rec){rec.onresult=rec.onerror=rec.onend=null;rec.abort();rec=null}if(mr){mr.onstop=null;mr.stream.getTracks().forEach(t=>t.stop());mr=null}};
+function touch(){if(!S.dates.includes(day())){S.dates.push(day());save()}header()}
+function header(){let n=0,i=S.dates.includes(day())?0:-1;while(S.dates.includes(day(i-n)))n++;
+ const ok=ITEMS.filter(x=>S.p[x.k]?.box>0).length;$('#stat').textContent=`🔥 ${n} hari beruntun · ${ok}/${ITEMS.length} hafal`}
+const sound=t=>`onclick='say(${JSON.stringify(t).replace(/'/g,"&#39;")})'`;
+const item=x=>`<div class="card" id="i${x.k}"><b>${x.en}</b><br><small>${x.id}</small><br>${x.ex}
+<div class="row"><button ${sound(x.en)}>🔊 Kata</button><button ${sound(x.ex)}>💬 Kalimat</button><button onclick="slow('${x.k}')">🐢 Pelan</button></div></div>`;
+const slow=k=>say(ITEMS.find(x=>x.k===k).ex,0.6);
+function route(){stop();const h=location.hash.slice(1),[v,a]=h.split('/'),app=$('#app');header();scrollTo(0,0);
+ if(v==='day'){const d=+a,list=ITEMS.filter(x=>x.d===d);
+  app.innerHTML=`<h3>Hari ${d+1}: ${DAYS[d][0]}</h3><div class="row"><button class="p" onclick="cards(${d})">🃏 Latihan kartu</button><button id="pl" onclick="playAll(${d})">▶️ Putar semua</button></div><div class="row"><button onclick="location.hash='shadow/${d}'">&#127908; Shadowing</button><button onclick="location.hash='qa/${d}'">&#128172; Tanya jawab</button></div><br>`+list.map(item).join('')}
+ else if(v==='cards')card();
+ else if(v==='talk')talk();
+ else if(v==='shadow'){sh={d:+a,i:0};shadow()}
+ else if(v==='qa'){qa={d:+a,i:0};quiz()}
+ else if(v==='review'){const due=ITEMS.filter(x=>S.p[x.k]&&S.p[x.k].due<=day());
+  app.innerHTML=`<div class="card"><h3>Waktunya diulang: ${due.length}</h3><small>Jadwal otomatis: 1, 3, 7, 14, 30 hari.</small><div class="row"><button class="p" onclick="cards('due')">Mulai ulang</button><button onclick="cards('hard')">Yang belum hafal</button></div></div>`}
+ else if(v==='all'){app.innerHTML=`<input id="q" placeholder="Cari kata atau arti..." style="width:100%;background:#fff;margin-bottom:10px"><div id="list"></div>`;
+  const draw=()=>{const q=$('#q').value.toLowerCase();$('#list').innerHTML=ITEMS.filter(x=>(x.en+x.id+x.ex).toLowerCase().includes(q)).map(item).join('')};$('#q').oninput=draw;draw()}
+ else if(v==='set'){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));
+  app.innerHTML=`<div class="card"><b>Suara</b><div class="row"><select onchange="S.voice=this.value;save();say('Hi there, how is it going?')"><option value="">Otomatis (US)</option>${vs.map(v=>`<option ${v.name===S.voice?'selected':''}>${v.name}</option>`).join('')}</select></div>
+  <b>Kecepatan</b><div class="row"><input type="range" min="0.6" max="1.2" step="0.1" value="${S.rate}" onchange="S.rate=+this.value;save();say('This is my speaking speed.')"></div></div>
+  <div class="card"><b>Cadangan progres</b><div class="row"><button onclick="backup()">⬇️ Simpan</button><button onclick="$('#f').click()">⬆️ Pulihkan</button></div><input id="f" type="file" accept=".json" hidden onchange="restore(this.files[0])"></div>`}
+ else app.innerHTML=DAYS.map(([t],d)=>{const l=ITEMS.filter(x=>x.d===d),ok=l.filter(x=>S.p[x.k]?.box>0).length;
+  return `<a class="card" href="#day/${d}"><b>Hari ${d+1}: ${t}</b><br><small>${ok}/${l.length} hafal · diulang ${S.done[d]||0}x</small></a>`}).join('')+
+  `<a class="card" href="#review"><b>Hari 7: Review</b><br><small>Ulang materi hari 1-6</small></a>`}
+function cards(src){queue=ITEMS.filter(x=>src==='due'?S.p[x.k]&&S.p[x.k].due<=day():src==='hard'?S.p[x.k]?.box===0:x.d===src);
+ if(!queue.length)return alert('Belum ada kartu di sini. Latih satu hari dulu ya.');
+ queue.sort(()=>Math.random()-.5);pos=0;shown=false;queue.day=typeof src==='number'?src:null;
+ location.hash==='#cards'?card():location.hash='cards'}
+function card(){const x=queue[pos],app=$('#app');
+ if(!x){if(queue.day!=null){S.done[queue.day]=(S.done[queue.day]||0)+1;queue.day=null;save()}
+  app.innerHTML=`<div class="card big">🎉 Selesai!</div><a class="card" href="#">Kembali ke materi</a>`;return}
+ app.innerHTML=`<div class="card"><small>${pos+1}/${queue.length} · Ucapkan dalam English dulu, baru buka</small><div class="big">${shown?x.en:x.id}</div>
+ ${shown?`<p>${x.ex}</p><div class="row"><button ${sound(x.en)}>🔊</button><button ${sound(x.ex)}>💬</button><button onclick="slow('${x.k}')">🐢</button></div>
+ <div class="row"><button class="r" onclick="mark(0)">Belum hafal</button><button class="g" onclick="mark(1)">Hafal</button></div>`
+ :`<div class="row"><button class="p" onclick="shown=true;card();say(queue[pos].en)">Buka jawaban</button></div>`}</div>`}
+function mark(ok){const x=queue[pos],box=ok?Math.min((S.p[x.k]?.box||0)+1,5):0;
+ S.p[x.k]={box,due:day(ok?[1,3,7,14,30][box-1]:0)};save();touch();pos++;shown=false;card()}
+async function playAll(d){if(playing){stop();$('#pl').textContent='▶️ Putar semua';return}
+ const run=playing=Date.now();$('#pl').textContent='⏹ Stop';touch();
+ for(const x of ITEMS.filter(x=>x.d===d)){const el=document.getElementById('i'+x.k);
+  for(const t of [x.en,x.ex]){if(playing!==run)return;el.scrollIntoView({behavior:'smooth',block:'center'});await say(t);
+   await new Promise(r=>setTimeout(r,800+t.length*60))}}
+ if(playing===run){playing=0;$('#pl').textContent='▶️ Putar semua'}}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`speakus-${day()}.json`;a.click()}
+async function restore(f){try{const d=JSON.parse(await f.text());if(!d.p)throw 0;Object.assign(S,d);save();header();alert('Progres dipulihkan')}catch(e){alert('File tidak valid')}}
+// ---- Shadowing & tanya jawab ----
+let sh,qa;
+const norm=s=>s.toLowerCase().replace(/\u2019/g,"'").replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d\b/g,' would').replace(/\b(it|that|what|how|he|she)'s\b/g,'$1 is').replace(/\b10\b/g,'ten').replace(/\b7\b/g,'seven').replace(/\b1\b/g,'one').replace(/[^a-z' ]+/g,' ').trim().split(/\s+/);
+function compare(target,heard){const a=norm(target),b=norm(heard),m=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)m[i][j]=a[i]===b[j]?m[i+1][j+1]+1:Math.max(m[i+1][j],m[i][j+1]);
+ let i=0,j=0,hit=0,out=[];while(i<a.length){if(a[i]===b[j]){out.push(`<span style="color:#1b8a5a">${a[i]}</span>`);hit++;i++;j++}else if(j<b.length&&m[i][j+1]>=m[i+1][j])j++;else out.push(`<span style="color:#c0392b"><u>${a[i++]}</u></span>`)}
+ return{pct:Math.round(hit/a.length*100),html:out.join(' ')}}
+function listen(btn,done){const R=window.SpeechRecognition||window.webkitSpeechRecognition,info=$('#info');
+ if(!R){info.textContent='Browser ini belum mendukung pengenal suara. Buka di Chrome.';return}
+ if(rec){rec.stop();return} speechSynthesis.cancel();
+ const r=rec=new R();r.lang='en-US';let got=false;const label=btn.innerHTML;btn.innerHTML='&#128308; Bicara sekarang...';info.textContent='';
+ r.onresult=e=>{got=true;touch();done(e.results[0][0].transcript)};
+ r.onerror=e=>{got=true;info.textContent=e.error==='not-allowed'?'Izinkan mikrofon di pengaturan Chrome.':e.error==='network'?'Butuh internet untuk mengenali suara.':'Suara tidak tertangkap, coba lagi.'};
+ r.onend=()=>{rec=null;btn.innerHTML=label;if(!got)info.textContent='Suara tidak tertangkap, coba lagi.'};r.start()}
+async function record(btn){const info=$('#info');if(mr){mr.stop();return}
+ if(rec)return;speechSynthesis.cancel();
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];mr=new MediaRecorder(stream);
+  mr.ondataavailable=e=>parts.push(e.data);
+  mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());URL.revokeObjectURL(mine);mine=URL.createObjectURL(new Blob(parts,{type:mr.mimeType}));mr=null;touch();
+   btn.innerHTML='&#9210; Rekam ulang';$('#mine').innerHTML=`<p>Suaraku:</p><audio controls src="${mine}" style="width:100%"></audio>`};
+  mr.start();btn.innerHTML='&#9209; Selesai rekam'}catch(e){info.textContent='Mikrofon tidak bisa dipakai. Cek izin di Chrome.'}}
+const nav2=(fn,o,len)=>`<div class="row"><button onclick="stop();${o}.i=(${o}.i+${len-1})%${len};${fn}()">&#11013; Sebelumnya</button><button onclick="stop();${o}.i=(${o}.i+1)%${len};${fn}()">Berikutnya &#10145;</button></div>`;
+function shadow(){const list=ITEMS.filter(x=>x.d===sh.d),x=list[sh.i];
+ $('#app').innerHTML=`<div class="card"><small>Shadowing Hari ${sh.d+1} · ${sh.i+1}/${list.length}</small><div class="big">${x.ex}</div><small>${x.en} = ${x.id}</small>
+ <div class="row"><button ${sound(x.ex)}>&#128266; Dengar</button><button onclick="slow('${x.k}')">&#128034; Pelan</button></div>
+ <div class="row"><button class="p" id="chk">&#127897; Cek ucapan</button><button id="rc">&#9210; Rekam suaraku</button></div>
+ <p id="info"></p><div id="res"></div><div id="mine"></div></div>${nav2('shadow','sh',list.length)}`;
+ $('#chk').onclick=e=>listen(e.target,h=>{const r=compare(x.ex,h);$('#res').innerHTML=`<p><b>${r.pct}% tertangkap</b><br>${r.html}</p><small>Kedengarannya: "${h}"</small>`});
+ $('#rc').onclick=e=>record(e.target)}
+function quiz(){const list=QA[qa.d],[q,target,model]=list[qa.i];
+ $('#app').innerHTML=`<div class="card"><small>Tanya jawab Hari ${qa.d+1} · ${qa.i+1}/${list.length}</small><div class="big">${q}</div>
+ <p>Jawab pakai: <b>${target}</b></p><div class="row"><button ${sound(q)}>&#128266; Dengar pertanyaan</button></div>
+ <div class="row"><button class="p" id="ans">&#127897; Jawab</button><button id="show">Contoh jawaban</button></div><p id="info"></p><div id="res"></div><div id="model"></div></div>${nav2('quiz','qa',list.length)}`;
+ $('#ans').onclick=e=>listen(e.target,h=>{const ok=(' '+norm(h).join(' ')+' ').includes(' '+norm(target).join(' ')+' ');
+  $('#res').innerHTML=`<p><small>Kamu bilang:</small><br>"${h}"</p><p><b>${ok?'&#9989; Ungkapan target sudah dipakai!':'&#128260; Ungkapan target belum terdengar, coba lagi.'}</b></p>`});
+ $('#show').onclick=()=>{$('#model').innerHTML=`<p>${model}</p><div class="row"><button ${sound(model)}>&#128266; Dengar contoh</button></div>`};
+ say(q)}
+// ---- Talk: role-play (skrip bawaan atau Gemini) ----
+const KK='speakus_key'; // key hanya di HP ini, tidak ikut cadangan
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SC=[
+['Cafe: melayani pesanan','You are a customer ordering at a busy New York cafe. The learner is the barista.',
+ [["Hi! Can I get a large iced latte with oat milk?","Sure thing. For here or to go?"],["To go, please. Oh, and do you have any muffins left?","Let me double-check. We've got blueberry and banana."],["Hmm, I ordered oat milk, but this tastes like regular milk.","I'm so sorry about that. Let me remake it for you right away."]]],
+['Restoran: jadi server','You are a guest at a restaurant in Virginia. The learner is your server.',
+ [["Hi, we have a table for two under Sam.","Welcome! Right this way. Can I start you off with something to drink?"],["What do you recommend tonight?","The grilled chicken is really popular, and it comes with a side salad."],["Could we get the check, please?","Of course. I'll be right back with that."]]],
+['Tempat kerja: bicara dengan manajer','You are the shift manager at a restaurant. The learner is a new employee.',
+ [["Hey, can you cover the closing shift on Friday?","I'll get back to you on that by tonight."],["We're slammed. Can you give the kitchen a hand?","Heard. I'll head back there right now."],["How's your first week going?","Pretty good. I'm still settling in, but I'm getting the hang of it."]]],
+['Daily life: ngobrol dengan tetangga','You are a friendly neighbor in Virginia chatting with the learner, who just moved in.',
+ [["Hi there! Did you just move in?","Yes, last week. I'm still settling in."],["How do you like the neighborhood so far?","I love it. The grocery store is within walking distance."],["Well, let me know if you need anything.","That's really kind of you. It was great chatting with you."]]],
+['Interview kerja','You are a hiring manager interviewing the learner for a cafe or restaurant job.',
+ [["So, tell me a little about yourself.","I'm a hard worker, I enjoy working with people, and I learn quickly."],["How do you handle a really busy shift?","I stay calm, prioritize, and communicate with my team."],["When could you start?","I could start as soon as next Monday."]]]];
+let chat;
+const aiOn=()=>!!(S.ai&&localStorage.getItem(KK));
+function talk(){const hasKey=!!localStorage.getItem(KK);
+ $('#app').innerHTML=`<div class="card"><h3>Talk</h3><label><input type="checkbox" id="ai" ${S.ai?'checked':''}> AI Gemini ${S.ai?'ON':'OFF'}</label>
+ <p><small>ON: ngobrol bebas + koreksi (butuh internet). OFF: skrip bawaan.</small></p>
+ ${S.ai?`<details ${hasKey?'':'open'}><summary>Pengaturan AI ${hasKey?'(key tersimpan)':''}</summary>
+ <div class="row"><input id="key" type="password" placeholder="Tempel API key di sini"></div>
+ <div class="row"><input id="model" value="${esc(S.model||'gemini-3.5-flash-lite')}"></div>
+ <div class="row"><button class="p" id="sk">Simpan</button><button id="dk">Hapus key</button></div>
+ <small>Jangan cerita hal pribadi: di paket gratis, Google bisa memakai percakapan untuk memperbaiki produknya.</small></details>`:''}</div>`
+ +SC.map((s,i)=>`<button class="card" style="width:100%;text-align:left" onclick="start(${i})"><b>${s[0]}</b></button>`).join('');
+ $('#ai').onchange=e=>{S.ai=e.target.checked;save();talk()};
+ if(S.ai){$('#sk').onclick=()=>{const k=$('#key').value.trim();if(k)localStorage.setItem(KK,k);S.model=$('#model').value.trim();save();talk()};
+  $('#dk').onclick=()=>{localStorage.removeItem(KK);talk()}}}
+function start(i){if(S.ai&&!aiOn())return alert('Simpan API key dulu, atau matikan AI.');stop();scrollTo(0,0);
+ const learned=ITEMS.filter(x=>S.p[x.k]),pool=learned.length>4?learned:ITEMS.filter(x=>x.d===0);
+ chat={i,ai:aiOn(),n:0,busy:false,hist:[],target:[...pool].sort(()=>Math.random()-.5).slice(0,4).map(x=>x.en)};
+ $('#app').innerHTML=`<div class="card"><b>${SC[i][0]}</b><br><small>${chat.ai?'Coba pakai: '+chat.target.map(esc).join(' · '):'Jawab dengan suaramu, lalu bandingkan dengan contoh.'}</small>
+ <div class="row"><button onclick="stop();talk()">&#11013; Pilih skenario lain</button></div></div><div id="log"></div>
+ <div class="card"><div class="row"><button class="p" id="mic">&#127897; Bicara</button></div><div class="row"><input id="txt" placeholder="atau ketik di sini" style="flex:3"><button id="send">Kirim</button></div><p id="info"></p></div>`;
+ $('#mic').onclick=e=>{if(!chat.busy)listen(e.target,reply)};
+ $('#send').onclick=()=>{const v=$('#txt').value.trim();if(v&&!chat.busy){touch();reply(v)}};
+ chat.ai?ask('(Start the role-play now with your first line.)',true):bot(SC[i][2][0][0])}
+function bubble(html,me){const d=document.createElement('div');d.className='card';if(me)d.style.cssText='margin-left:40px;background:#e3eefc';d.innerHTML=html;$('#log').append(d);d.scrollIntoView({behavior:'smooth',block:'center'});return d}
+function bot(text){const d=bubble(esc(text)+'<div class="row"><button>&#128266; Dengar lagi</button></div>');d.querySelector('button').onclick=()=>say(text);say(text)}
+function reply(text){$('#txt').value='';bubble(esc(text),true);
+ if(chat.ai)return ask(text);
+ const lines=SC[chat.i][2],model=lines[chat.n][1],d=bubble(`<small>Contoh jawaban natural:</small><br>${esc(model)}<div class="row"><button>&#128266; Dengar contoh</button></div>`);
+ d.querySelector('button').onclick=()=>say(model);chat.n++;
+ if(chat.n<lines.length)bot(lines[chat.n][0]);else{bubble('&#127881; Selesai! Ulangi lagi sampai lancar.');$('#mic').disabled=$('#send').disabled=true}}
+async function ask(text,first){const c=chat,my=run,info=$('#info');c.busy=true;info.textContent='AI sedang menjawab...';
+ const turns=[...c.hist,{role:'user',parts:[{text}]}],S_={type:'STRING'};
+ try{const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model||'gemini-3.5-flash-lite')}:generateContent`,{method:'POST',
+  headers:{'Content-Type':'application/json','x-goog-api-key':localStorage.getItem(KK)},body:JSON.stringify({
+  systemInstruction:{parts:[{text:`${SC[c.i][1]} You are helping an Indonesian B1/B2 learner reach C1 spoken American English. Stay in character. "reply": your next line, natural American English, max 2 short sentences, ending so the learner can respond. "feedback": in Indonesian, one or two short sentences on the learner's last message (grammar or word choice); ignore punctuation and capitals since it is speech-to-text; empty for the opening line. "better": a more natural, fluent way to say the learner's last message; empty if already natural or for the opening line. Encourage these expressions when they fit: ${c.target.join('; ')}.`}]},
+  contents:turns,generationConfig:{responseMimeType:'application/json',responseSchema:{type:'OBJECT',properties:{reply:S_,feedback:S_,better:S_},required:['reply','feedback','better']}}})});
+  if(!res.ok)throw res.status;
+  const data=await res.json(),o=JSON.parse(data.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text||'').join(''));
+  if(my!==run&&c!==chat||!document.contains(info))return;
+  c.hist=[...turns,{role:'model',parts:[{text:JSON.stringify(o)}]}].slice(-20);if(c.hist[0].role==='model')c.hist.shift();
+  info.textContent='';
+  if(!first&&(o.feedback||o.better)){const d=bubble(`<small>&#9997; Koreksi</small><br>${esc(o.feedback)}${o.better?`<br><b>${esc(o.better)}</b><div class="row"><button>&#128266; Dengar</button></div>`:''}`);const b=d.querySelector('button');if(b)b.onclick=()=>say(o.better)}
+  bot(o.reply)}
+ catch(e){if(!document.contains(info))return;
+  info.textContent=e===429?'Jatah gratis habis sementara. Tunggu 1 menit, atau coba besok.':e===404?'Nama model tidak ditemukan. Ganti di Pengaturan AI.':e===400||e===401||e===403?'API key ditolak. Cek di Pengaturan AI.':'Gagal terhubung. Cek internet lalu kirim lagi.';
+  if(first)bubble('Ketik "Hi" lalu Kirim untuk memulai.')}
+ finally{c.busy=false}}
+speechSynthesis.getVoices();onhashchange=route;route();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
