@@ -13,10 +13,10 @@ button.p{background:#0b1f3a;color:#fff}button.g{background:#1b8a5a;color:#fff}bu
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1}
 .big{font-size:26px;font-weight:700;text-align:center;margin:20px 0}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd}
-nav a{flex:1;text-align:center;padding:10px 2px;font-size:12px}
+nav a{flex:1;text-align:center;padding:10px 0;font-size:11px}
 </style></head><body>
 <header><h1>🇺🇸 SpeakUS</h1><p id="stat"></p></header><main id="app"></main>
-<nav><a href="#">🏠 Materi</a><a href="#talk">&#128483; Talk</a><a href="#review">🔁 Ulang</a><a href="#prog">&#128200; Progres</a><a href="#all">🔍 Semua</a><a href="#set">⚙️ Setting</a></nav>
+<nav><a href="#">🏠<br>Materi</a><a href="#talk">&#128483;<br>Talk</a><a href="#fix">&#127919;<br>Fix</a><a href="#review">🔁<br>Ulang</a><a href="#prog">&#128200;<br>Progres</a><a href="#all">🔍<br>Semua</a><a href="#set">⚙️<br>Setting</a></nav>
 <script src="data.js"></script>
 <script>
 const $=s=>document.querySelector(s), KEY='speakus';
@@ -45,6 +45,7 @@ function route(){stop();const h=location.hash.slice(1),[v,a]=h.split('/'),app=$(
   app.innerHTML=`<h3>Hari ${dn(d)}: ${DAYS[d][0]}</h3><div class="row"><button class="p" onclick="cards(${d})">🃏 Latihan kartu</button><button id="pl" onclick="playAll(${d})">▶️ Putar semua</button></div><div class="row"><button onclick="location.hash='shadow/${d}'">&#127908; Shadowing</button><button onclick="location.hash='qa/${d}'">&#128172; Tanya jawab</button></div><br>`+list.map(item).join('')}
  else if(v==='cards')card();
  else if(v==='talk')talk();
+ else if(v==='fix')fixPage();
  else if(v==='shadow'){sh={d:+a,i:0};shadow()}
  else if(v==='qa'){qa={d:+a,i:0};quiz()}
  else if(v==='review'){const due=ITEMS.filter(x=>S.p[x.k]&&S.p[x.k].due<=day());
@@ -154,37 +155,106 @@ function talk(){const hasKey=!!localStorage.getItem(KK);
   $('#dk').onclick=()=>{localStorage.removeItem(KK);talk()}}}
 function start(i){if(S.ai&&!aiOn())return alert('Simpan API key dulu, atau matikan AI.');stop();scrollTo(0,0);
  const learned=ITEMS.filter(x=>S.p[x.k]),pool=learned.length>4?learned:ITEMS.filter(x=>x.d===0);
- chat={i,ai:aiOn(),n:0,busy:false,hist:[],target:[...pool].sort(()=>Math.random()-.5).slice(0,4).map(x=>x.en)};
- $('#app').innerHTML=`<div class="card"><b>${SC[i][0]}</b><br><small>${chat.ai?'Coba pakai: '+chat.target.map(esc).join(' · '):'Jawab dengan suaramu, lalu bandingkan dengan contoh.'}</small>
- <div class="row"><button onclick="stop();talk()">&#11013; Pilih skenario lain</button></div></div><div id="log"></div>
- <div class="card"><div class="row"><button class="p" id="mic">&#127897; Bicara</button></div><div class="row"><input id="txt" placeholder="atau ketik di sini" style="flex:3"><button id="send">Kirim</button></div><p id="info"></p></div>`;
- $('#mic').onclick=e=>{if(!chat.busy)listen(e.target,reply)};
- $('#send').onclick=()=>{const v=$('#txt').value.trim();if(v&&!chat.busy){touch();reply(v)}};
- chat.ai?ask('(Start the role-play now with your first line.)',true):bot(SC[i][2][0][0])}
+ chat={i,ai:aiOn(),n:0,busy:false,hist:[],notes:[],target:[...pool].sort(()=>Math.random()-.5).slice(0,4).map(x=>x.en)};
+ $('#app').innerHTML=`<div class="card"><b>${SC[i][0]}</b><br><small>${chat.ai?'Try to use: '+chat.target.map(esc).join(' · '):'Jawab dengan suaramu, lalu bandingkan dengan contoh.'}</small>
+ <div class="row"><button onclick="stop();talk()">&#11013; Skenario lain</button>${chat.ai?'<button id="end">&#127937; Finish &amp; review</button>':''}</div></div><div id="log"></div>
+ <div class="card" id="pad"><div class="row"><button class="p" id="mic">&#127897; Bicara</button></div><div class="row"><input id="txt" placeholder="atau ketik di sini" style="flex:3"><button id="send">Kirim</button></div><p id="info"></p></div>`;
+ $('#mic').onclick=e=>{if(chat.busy)return;chat.ai?capture(e.currentTarget,a=>ask({audio:a})):listen(e.currentTarget,reply)};
+ $('#send').onclick=()=>{const v=$('#txt').value.trim();if(v&&!chat.busy&&!mr){touch();reply(v)}};
+ if(chat.ai){$('#end').onclick=finish;ask({text:'(Start the role-play now with your first line.)',first:true})}else bot(SC[i][2][0][0])}
 function bubble(html,me){const d=document.createElement('div');d.className='card';if(me)d.style.cssText='margin-left:40px;background:#e3eefc';d.innerHTML=html;$('#log').append(d);d.scrollIntoView({behavior:'smooth',block:'center'});return d}
 function bot(text){const d=bubble(esc(text)+'<div class="row"><button>&#128266; Dengar lagi</button></div>');d.querySelector('button').onclick=()=>say(text);say(text)}
-function reply(text){$('#txt').value='';bubble(esc(text),true);
- if(chat.ai)return ask(text);
+function reply(text){$('#txt').value='';
+ if(chat.ai)return ask({text});
+ bubble(esc(text),true);
  const lines=SC[chat.i][2],model=lines[chat.n][1],d=bubble(`<small>Contoh jawaban natural:</small><br>${esc(model)}<div class="row"><button>&#128266; Dengar contoh</button></div>`);
  d.querySelector('button').onclick=()=>say(model);chat.n++;
  if(chat.n<lines.length)bot(lines[chat.n][0]);else{bubble('&#127881; Selesai! Ulangi lagi sampai lancar.');$('#mic').disabled=$('#send').disabled=true}}
-async function ask(text,first){const c=chat,my=run,info=$('#info');c.busy=true;info.textContent='AI sedang menjawab...';
- const turns=[...c.hist,{role:'user',parts:[{text}]}],S_={type:'STRING'};
- try{const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model||'gemini-3.5-flash-lite')}:generateContent`,{method:'POST',
-  headers:{'Content-Type':'application/json','x-goog-api-key':localStorage.getItem(KK)},body:JSON.stringify({
-  systemInstruction:{parts:[{text:`${SC[c.i][1]} You are helping an Indonesian B1/B2 learner reach C1 spoken American English. Stay in character. "reply": your next line, natural American English, max 2 short sentences, ending so the learner can respond. "feedback": in Indonesian, one or two short sentences on the learner's last message (grammar or word choice); ignore punctuation and capitals since it is speech-to-text; empty for the opening line. "better": a more natural, fluent way to say the learner's last message; empty if already natural or for the opening line. Encourage these expressions when they fit: ${c.target.join('; ')}.`}]},
-  contents:turns,generationConfig:{responseMimeType:'application/json',responseSchema:{type:'OBJECT',properties:{reply:S_,feedback:S_,better:S_},required:['reply','feedback','better']}}})});
-  if(!res.ok)throw res.status;
-  const data=await res.json(),o=JSON.parse(data.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text||'').join(''));
-  if(my!==run&&c!==chat||!document.contains(info))return;
-  c.hist=[...turns,{role:'model',parts:[{text:JSON.stringify(o)}]}].slice(-20);if(c.hist[0].role==='model')c.hist.shift();
-  info.textContent='';
-  if(!first&&(o.feedback||o.better)){const d=bubble(`<small>&#9997; Koreksi</small><br>${esc(o.feedback)}${o.better?`<br><b>${esc(o.better)}</b><div class="row"><button>&#128266; Dengar</button></div>`:''}`);const b=d.querySelector('button');if(b)b.onclick=()=>say(o.better)}
+
+// rekam suara -> WAV 16 kHz mono (format yang diterima Gemini)
+async function capture(btn,done){const info=$('#info');if(mr){mr.stop();return}
+ if(btn.dataset.wait)return;btn.dataset.wait=1;speechSynthesis.cancel();const my=run,label=btn.innerHTML;
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});delete btn.dataset.wait;
+  if(my!==run||mr){stream.getTracks().forEach(t=>t.stop());return}
+  const parts=[],r=mr=new MediaRecorder(stream),timer=setTimeout(()=>{if(r.state==='recording')r.stop()},30000);
+  r.ondataavailable=e=>parts.push(e.data);
+  r.onstop=async()=>{clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());mr=null;btn.innerHTML=label;touch();
+   try{const a=await toWav(new Blob(parts));if(my===run)done(a)}catch(e){info.textContent='Rekaman gagal diproses, coba lagi.'}};
+  r.start();btn.innerHTML='&#9209; Selesai bicara';info.textContent='Merekam... (maks. 30 detik)'}
+ catch(e){delete btn.dataset.wait;info.textContent='Mikrofon tidak bisa dipakai. Cek izin di Chrome.'}}
+async function toWav(blob){const ac=new AudioContext(),buf=await ac.decodeAudioData(await blob.arrayBuffer());ac.close();
+ const off=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+ const pcm=(await off.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+pcm.length*2));
+ const str=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ str(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,pcm.length*2,true);
+ pcm.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+ let bin='';new Uint8Array(v.buffer).forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
+
+const STR={type:'STRING'};
+const obj=p=>({type:'OBJECT',properties:p,required:Object.keys(p)});
+async function gem(system,contents,schema){
+ const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model||'gemini-3.5-flash-lite')}:generateContent`,{method:'POST',
+  headers:{'Content-Type':'application/json','x-goog-api-key':localStorage.getItem(KK)},
+  body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:{responseMimeType:'application/json',responseSchema:schema}})});
+ if(!res.ok)throw res.status;
+ const data=await res.json();return JSON.parse(data.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text||'').join(''))}
+const aiError=e=>e===429?'Jatah gratis habis sementara. Tunggu 1 menit, atau coba besok.':e===404?'Nama model tidak ditemukan. Ganti di Pengaturan AI.':e===400?'Permintaan ditolak. Cek API key dan nama model.':e===401||e===403?'API key ditolak. Cek di Pengaturan AI.':'Gagal terhubung. Cek internet lalu coba lagi.';
+const wav=a=>({inlineData:{mimeType:'audio/wav',data:a}});
+
+async function ask({text,audio,first}){const c=chat,info=$('#info');c.busy=true;info.textContent='AI is thinking...';
+ const turns=[...c.hist,{role:'user',parts:audio?[wav(audio)]:[{text}]}];
+ const system=`${SC[c.i][1]} You are also coaching an Indonesian B1/B2 learner toward C1 spoken American English. Everything you write must be in simple English.
+"transcript": exactly what the learner said, keeping their grammar mistakes (copy the text if it was typed).
+"reply": your next line in character, at most 2 short sentences, so the learner can respond.
+"corrected": the learner's own sentence with only the grammar and word-choice mistakes fixed, keeping their wording; empty if there were none.
+"better": ALWAYS upgrade the same idea to C1 level, the way a smart, articulate American would say it in everyday conversation: idiomatic, using a natural phrasal verb, idiom or strong collocation, never stiff, bookish or overly formal. Keep the meaning, keep it easy to say aloud. This is required even when the grammar is already correct.
+"why": up to three short sentences: the main grammar fix if any, then the meaning of one or two C1 expressions you used in "better".
+"sounds": only if audio was provided, at most 3 words whose pronunciation you clearly heard as wrong or hard to understand. "word", "say" (easy respelling such as "tokt" for talked), "tip". Do not judge accent. If unsure, return an empty list.
+If the audio has no clear speech, return an empty transcript and ask them to try again in "reply". For the opening line leave transcript, corrected, better, why and sounds empty.
+Encourage these expressions when they fit: ${c.target.join('; ')}.`;
+ try{const o=await gem(system,turns,obj({transcript:STR,reply:STR,corrected:STR,better:STR,why:STR,sounds:{type:'ARRAY',items:obj({word:STR,say:STR,tip:STR})}}));
+  if(c!==chat||!document.contains(info))return;info.textContent='';
+  const said=first?'':o.transcript||text||'';
+  if(!first&&said){bubble(esc(said),true);feedback(c,said,o,!!audio)}
+  if(first||said)c.hist=[...c.hist,{role:'user',parts:[{text:first?text:said}]},{role:'model',parts:[{text:JSON.stringify({reply:o.reply})}]}].slice(-20);
   bot(o.reply)}
- catch(e){if(!document.contains(info))return;
-  info.textContent=e===429?'Jatah gratis habis sementara. Tunggu 1 menit, atau coba besok.':e===404?'Nama model tidak ditemukan. Ganti di Pengaturan AI.':e===400||e===401||e===403?'API key ditolak. Cek di Pengaturan AI.':'Gagal terhubung. Cek internet lalu kirim lagi.';
+ catch(e){if(c!==chat||!document.contains(info))return;info.textContent=aiError(e);
   if(first)bubble('Ketik "Hi" lalu Kirim untuk memulai.')}
  finally{c.busy=false}}
+
+const norm2=s=>norm(s||'').join(' ');
+function feedback(c,said,o,heard){const sounds=heard?(o.sounds||[]):[],fixed=o.corrected&&norm2(o.corrected)!==norm2(said)?o.corrected:'',better=o.better&&norm2(o.better)!==norm2(said)?o.better:'';
+ const count=(fixed?1:0)+sounds.length,note={said,fixed,better,why:o.why,sounds};c.notes.push(note);
+ addFix('s',better,'C1 upgrade. '+(o.why||''));addFix('s',fixed,o.why);sounds.forEach(s=>addFix('p',s.word,`Say: "${s.say}". ${s.tip}`));save();
+ const d=bubble(`<details><summary>${count?`&#9888;&#65039; ${count} to fix`:'&#9989; Nicely said'}${better?' · C1 upgrade':''}</summary>${noteHtml(note)}</details>`);bindSay(d)}
+const sayBtn=t=>`<button data-say="${esc(t)}">&#128266;</button>`;
+const bindSay=el=>el.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+const noteHtml=n=>`${n.fixed?`<p>&#9997;&#65039; <b>Corrected:</b> ${esc(n.fixed)} ${sayBtn(n.fixed)}</p>`:''}${n.better?`<p>&#11088; <b>C1 upgrade:</b> ${esc(n.better)} ${sayBtn(n.better)}</p>`:''}${n.why?`<p><small>${esc(n.why)}</small></p>`:''}${n.sounds.map(s=>`<p>&#128483; <b>${esc(s.word)}</b> = "${esc(s.say)}" ${sayBtn(s.word)}<br><small>${esc(s.tip)}</small></p>`).join('')}`;
+function finish(){if(chat.busy)return;stop();const n=chat.notes;
+ const d=bubble(`<h3>Session review</h3>${n.length?n.map(x=>`<hr><p><small>You said:</small><br>${esc(x.said)}</p>${noteHtml(x)}`).join(''):'<p>No answers yet.</p>'}<div class="row"><button class="p" onclick="location.hash='fix'">&#127919; Practice my fixes</button></div>`);
+ bindSay(d);$('#pad').hidden=true;d.scrollIntoView({block:'start'})}
+
+// ---- Perbaikan: ulang sampai benar 3x ----
+function addFix(type,text,note){if(!text)return;S.fix=S.fix||[];const old=S.fix.find(f=>norm2(f.text)===norm2(text));
+ if(old){old.streak=0;old.note=note;return}
+ S.fix.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,text,note,streak:0});S.fix=S.fix.slice(0,200)}
+function fixPage(){const list=[...(S.fix||[])].sort((a,b)=>(a.streak>=3)-(b.streak>=3)),left=list.filter(f=>f.streak<3).length;
+ $('#app').innerHTML=`<div class="card"><h3>My fixes</h3><small>${left} to practice · ${list.length-left} mastered. Get it right 3 times in a row.</small></div>`+
+ (list.map(f=>`<div class="card" data-id="${esc(f.id)}"><small>${f.type==='p'?'Pronunciation':'Sentence'} · ${f.streak>=3?'&#127942; Mastered':'&#9989;'.repeat(f.streak)||'New'}</small><div><b>${esc(f.text)}</b></div><small>${esc(f.note)}</small>
+ <div class="row">${sayBtn(f.text)}<button data-slow>&#128034;</button><button class="p" data-try>&#127897; Try it</button><button data-del>&#128465;</button></div><p data-res></p></div>`).join('')||'<div class="card">Belum ada. Ngobrol dulu di menu Talk dengan AI ON.</div>')+'<p id="info"></p>';
+ bindSay($('#app'));
+ $('#app').querySelectorAll('[data-id]').forEach(el=>{const f=S.fix.find(x=>x.id===el.dataset.id),q=s=>el.querySelector(s),out=q('[data-res]');
+  const score=(ok,msg)=>{f.streak=ok?f.streak+1:0;save();out.innerHTML=`<b>${ok?'&#9989; Good!':'&#128260; Try again.'}</b> ${esc(msg)} (${Math.min(f.streak,3)}/3)`};
+  q('[data-slow]').onclick=()=>say(f.text,0.6);
+  q('[data-del]').onclick=()=>{if(confirm('Hapus koreksi ini?')){S.fix=S.fix.filter(x=>x!==f);save();stop();fixPage()}};
+  q('[data-try]').onclick=e=>{const btn=e.currentTarget;
+   if(!localStorage.getItem(KK)||!S.ai)return listen(btn,h=>score(compare(f.text,h).pct>=90,`I heard: "${h}"`));
+   if(mr&&btn.innerHTML.indexOf('\u23f9')<0)return;
+   $('#app').append($('#info'));q('[data-res]').after($('#info'));
+   capture(btn,async a=>{const info=$('#info');info.textContent='Checking...';
+    try{const o=await gem('You check an Indonesian learner\'s American English pronunciation. Listen to the audio and compare it with the target. "pass" is true only if all target words are said and clearly understandable; do not judge accent. "tip" is one short, simple English sentence.',[{role:'user',parts:[{text:'Target: '+f.text},wav(a)]}],obj({pass:{type:'BOOLEAN'},tip:STR}));
+     if(!document.contains(out))return;info.textContent='';score(o.pass===true,o.tip)}
+    catch(err){info.textContent=aiError(err)}})}})}
 speechSynthesis.getVoices();onhashchange=route;route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
