@@ -13,10 +13,10 @@ button.p{background:#0b1f3a;color:#fff}button.g{background:#1b8a5a;color:#fff}bu
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1}
 .big{font-size:26px;font-weight:700;text-align:center;margin:20px 0}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd}
-nav a{flex:1;text-align:center;padding:12px;font-size:13px}
+nav a{flex:1;text-align:center;padding:10px 2px;font-size:12px}
 </style></head><body>
 <header><h1>🇺🇸 SpeakUS</h1><p id="stat"></p></header><main id="app"></main>
-<nav><a href="#">🏠 Materi</a><a href="#talk">&#128483; Talk</a><a href="#review">🔁 Ulang</a><a href="#all">🔍 Semua</a><a href="#set">⚙️ Setting</a></nav>
+<nav><a href="#">🏠 Materi</a><a href="#talk">&#128483; Talk</a><a href="#review">🔁 Ulang</a><a href="#prog">&#128200; Progres</a><a href="#all">🔍 Semua</a><a href="#set">⚙️ Setting</a></nav>
 <script src="data.js"></script>
 <script>
 const $=s=>document.querySelector(s), KEY='speakus';
@@ -24,6 +24,8 @@ const ITEMS=DAYS.flatMap(([,t],d)=>t.trim().split('\n').map((l,i)=>{const [en,id
 let S={p:{},done:{},dates:[],rate:0.9,voice:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const dn=d=>d+Math.floor(d/6)+1; // hari ke-7, 14, 21, 28 = review
+const WEEKS=['Daily Life','Cafe','Restoran','Kerja & Lancar'];
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
 let queue=[],pos=0,shown=false,playing=0;
 function say(text,rate=S.rate){return new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;
@@ -40,7 +42,7 @@ const item=x=>`<div class="card" id="i${x.k}"><b>${x.en}</b><br><small>${x.id}</
 const slow=k=>say(ITEMS.find(x=>x.k===k).ex,0.6);
 function route(){stop();const h=location.hash.slice(1),[v,a]=h.split('/'),app=$('#app');header();scrollTo(0,0);
  if(v==='day'){const d=+a,list=ITEMS.filter(x=>x.d===d);
-  app.innerHTML=`<h3>Hari ${d+1}: ${DAYS[d][0]}</h3><div class="row"><button class="p" onclick="cards(${d})">🃏 Latihan kartu</button><button id="pl" onclick="playAll(${d})">▶️ Putar semua</button></div><div class="row"><button onclick="location.hash='shadow/${d}'">&#127908; Shadowing</button><button onclick="location.hash='qa/${d}'">&#128172; Tanya jawab</button></div><br>`+list.map(item).join('')}
+  app.innerHTML=`<h3>Hari ${dn(d)}: ${DAYS[d][0]}</h3><div class="row"><button class="p" onclick="cards(${d})">🃏 Latihan kartu</button><button id="pl" onclick="playAll(${d})">▶️ Putar semua</button></div><div class="row"><button onclick="location.hash='shadow/${d}'">&#127908; Shadowing</button><button onclick="location.hash='qa/${d}'">&#128172; Tanya jawab</button></div><br>`+list.map(item).join('')}
  else if(v==='cards')card();
  else if(v==='talk')talk();
  else if(v==='shadow'){sh={d:+a,i:0};shadow()}
@@ -53,12 +55,20 @@ function route(){stop();const h=location.hash.slice(1),[v,a]=h.split('/'),app=$(
   app.innerHTML=`<div class="card"><b>Suara</b><div class="row"><select onchange="S.voice=this.value;save();say('Hi there, how is it going?')"><option value="">Otomatis (US)</option>${vs.map(v=>`<option ${v.name===S.voice?'selected':''}>${v.name}</option>`).join('')}</select></div>
   <b>Kecepatan</b><div class="row"><input type="range" min="0.6" max="1.2" step="0.1" value="${S.rate}" onchange="S.rate=+this.value;save();say('This is my speaking speed.')"></div></div>
   <div class="card"><b>Cadangan progres</b><div class="row"><button onclick="backup()">⬇️ Simpan</button><button onclick="$('#f').click()">⬆️ Pulihkan</button></div><input id="f" type="file" accept=".json" hidden onchange="restore(this.files[0])"></div>`}
- else app.innerHTML=DAYS.map(([t],d)=>{const l=ITEMS.filter(x=>x.d===d),ok=l.filter(x=>S.p[x.k]?.box>0).length;
-  return `<a class="card" href="#day/${d}"><b>Hari ${d+1}: ${t}</b><br><small>${ok}/${l.length} hafal · diulang ${S.done[d]||0}x</small></a>`}).join('')+
-  `<a class="card" href="#review"><b>Hari 7: Review</b><br><small>Ulang materi hari 1-6</small></a>`}
-function cards(src){queue=ITEMS.filter(x=>src==='due'?S.p[x.k]&&S.p[x.k].due<=day():src==='hard'?S.p[x.k]?.box===0:x.d===src);
+ else if(v==='prog')progress();
+ else app.innerHTML=WEEKS.map((w,n)=>`<h3>Minggu ${n+1}: ${w}</h3>`+DAYS.slice(n*6,n*6+6).map(([title],j)=>{const d=n*6+j,l=ITEMS.filter(x=>x.d===d),ok=l.filter(x=>S.p[x.k]?.box>0).length;
+  return `<a class="card" href="#day/${d}"><b>Hari ${dn(d)}: ${title}</b><br><small>${ok}/${l.length} hafal · latihan kartu ${S.done[d]||0}x</small></a>`}).join('')+
+  `<button class="card" style="width:100%;text-align:left" onclick="cards('w${n}')"><b>&#128257; Hari ${n*7+7}: Review Minggu ${n+1}</b><br><small>Kartu acak dari 6 hari di atas</small></button>`).join('')+
+  `<button class="card" style="width:100%;text-align:left" onclick="cards('all')"><b>&#127942; Hari 29-30: Ujian Akhir</b><br><small>30 kartu acak dari semua materi</small></button>`}
+function progress(){const ok=l=>l.filter(x=>S.p[x.k]?.box>0).length,hard=ITEMS.filter(x=>S.p[x.k]?.box===0);
+ const bar=(label,l)=>`<p>${label}: <b>${ok(l)}/${l.length}</b><progress value="${ok(l)}" max="${l.length}" style="width:100%"></progress></p>`;
+ $('#app').innerHTML=`<div class="card"><h3>Progres</h3>${bar('Total',ITEMS)}${WEEKS.map((w,n)=>bar('Minggu '+(n+1)+' '+w,ITEMS.filter(x=>Math.floor(x.d/6)===n))).join('')}
+ <p>Total hari latihan: <b>${S.dates.length}</b></p></div>
+ <div class="card"><b>Belum hafal (${hard.length})</b>${hard.slice(0,20).map(x=>`<p>${x.en}<br><small>${x.id}</small></p>`).join('')||'<p><small>Belum ada.</small></p>'}
+ ${hard.length?`<div class="row"><button class="p" onclick="cards('hard')">Latih ulang</button></div>`:''}</div>`}
+function cards(src){queue=ITEMS.filter(x=>src==='all'?true:String(src)[0]==='w'?Math.floor(x.d/6)===+src.slice(1):src==='due'?S.p[x.k]&&S.p[x.k].due<=day():src==='hard'?S.p[x.k]?.box===0:x.d===src);
  if(!queue.length)return alert('Belum ada kartu di sini. Latih satu hari dulu ya.');
- queue.sort(()=>Math.random()-.5);pos=0;shown=false;queue.day=typeof src==='number'?src:null;
+ queue.sort(()=>Math.random()-.5);if(src==='all')queue=queue.slice(0,30);pos=0;shown=false;queue.day=typeof src==='number'?src:null;
  location.hash==='#cards'?card():location.hash='cards'}
 function card(){const x=queue[pos],app=$('#app');
  if(!x){if(queue.day!=null){S.done[queue.day]=(S.done[queue.day]||0)+1;queue.day=null;save()}
@@ -100,14 +110,14 @@ async function record(btn){const info=$('#info');if(mr){mr.stop();return}
   mr.start();btn.innerHTML='&#9209; Selesai rekam'}catch(e){info.textContent='Mikrofon tidak bisa dipakai. Cek izin di Chrome.'}}
 const nav2=(fn,o,len)=>`<div class="row"><button onclick="stop();${o}.i=(${o}.i+${len-1})%${len};${fn}()">&#11013; Sebelumnya</button><button onclick="stop();${o}.i=(${o}.i+1)%${len};${fn}()">Berikutnya &#10145;</button></div>`;
 function shadow(){const list=ITEMS.filter(x=>x.d===sh.d),x=list[sh.i];
- $('#app').innerHTML=`<div class="card"><small>Shadowing Hari ${sh.d+1} · ${sh.i+1}/${list.length}</small><div class="big">${x.ex}</div><small>${x.en} = ${x.id}</small>
+ $('#app').innerHTML=`<div class="card"><small>Shadowing Hari ${dn(sh.d)} · ${sh.i+1}/${list.length}</small><div class="big">${x.ex}</div><small>${x.en} = ${x.id}</small>
  <div class="row"><button ${sound(x.ex)}>&#128266; Dengar</button><button onclick="slow('${x.k}')">&#128034; Pelan</button></div>
  <div class="row"><button class="p" id="chk">&#127897; Cek ucapan</button><button id="rc">&#9210; Rekam suaraku</button></div>
  <p id="info"></p><div id="res"></div><div id="mine"></div></div>${nav2('shadow','sh',list.length)}`;
  $('#chk').onclick=e=>listen(e.target,h=>{const r=compare(x.ex,h);$('#res').innerHTML=`<p><b>${r.pct}% tertangkap</b><br>${r.html}</p><small>Kedengarannya: "${h}"</small>`});
  $('#rc').onclick=e=>record(e.target)}
 function quiz(){const list=QA[qa.d],[q,target,model]=list[qa.i];
- $('#app').innerHTML=`<div class="card"><small>Tanya jawab Hari ${qa.d+1} · ${qa.i+1}/${list.length}</small><div class="big">${q}</div>
+ $('#app').innerHTML=`<div class="card"><small>Tanya jawab Hari ${dn(qa.d)} · ${qa.i+1}/${list.length}</small><div class="big">${q}</div>
  <p>Jawab pakai: <b>${target}</b></p><div class="row"><button ${sound(q)}>&#128266; Dengar pertanyaan</button></div>
  <div class="row"><button class="p" id="ans">&#127897; Jawab</button><button id="show">Contoh jawaban</button></div><p id="info"></p><div id="res"></div><div id="model"></div></div>${nav2('quiz','qa',list.length)}`;
  $('#ans').onclick=e=>listen(e.target,h=>{const ok=(' '+norm(h).join(' ')+' ').includes(' '+norm(target).join(' ')+' ');

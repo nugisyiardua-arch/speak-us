@@ -131,3 +131,402 @@ Did you hear the manager quit?|didn't see that coming|Wow, I didn't see that com
 Want to go out tonight?|i'd rather|To be honest, I'd rather stay in.
 Do you think your English is getting better?|pay off|Yes, all that practice is starting to pay off.`
 ].map(t=>t.trim().split('\n').map(l=>l.split('|')));
+
+// ===== Minggu 2 (cafe), 3 (restoran), 4 (interview & lancar) =====
+const add=(title,words,qa)=>{DAYS.push([title,words]);QA.push(qa.trim().split('\n').map(l=>l.split('|')))};
+
+add("Cafe: Taking Orders",`
+What can I get started for you?|Mau pesan apa?|Hi there! What can I get started for you?
+For here or to go?|Minum di sini atau dibawa?|Is that for here or to go?
+Anything else for you?|Ada tambahan?|Great choice. Anything else for you?
+Can I get a name for the order?|Atas nama siapa?|Can I get a name for the order, please?
+Go ahead whenever you're ready.|Silakan kalau sudah siap|Go ahead whenever you're ready, no rush.
+Take your time.|Santai saja|Take your time, the menu is pretty long.
+Would you like to make that a combo?|Mau dibuat paket?|Would you like to make that a combo for two dollars more?
+Just to confirm,|Saya pastikan ya,|Just to confirm, that's two lattes and one bagel.
+Did I get that right?|Sudah benar?|One cappuccino, extra hot. Did I get that right?
+It'll be right up.|Segera siap|Have a seat, it'll be right up.
+What size would you like?|Mau ukuran apa?|What size would you like for that?
+We're all out of|Sudah habis|Sorry, we're all out of croissants.
+Can I interest you in...?|Mau coba...?|Can I interest you in a fresh muffin?
+next in line|antrean berikutnya|I can help the next in line.
+I'll have that ready for you.|Nanti saya siapkan|I'll have that ready for you in a few minutes.`,`
+You're next. What would you say to the customer?|what can i get|Hi there! What can I get started for you?
+How do you ask where they will drink it?|for here or to go|Is that for here or to go?
+How do you repeat the order to check it?|just to confirm|Just to confirm, that's one iced latte.
+The customer is still reading the menu. What do you say?|take your time|No rush, take your time.
+A customer asks for a croissant, but there are none. What do you say?|all out of|Sorry, we're all out of croissants today.`);
+
+add("Cafe: Drinks & Custom Orders",`
+a shot of espresso|satu shot espresso|Can I add a shot of espresso?
+oat milk|susu oat|We can make that with oat milk.
+decaf|tanpa kafein|I'll take a decaf, please.
+half sweet|manisnya separuh|Could you make it half sweet?
+light ice|es sedikit|I'd like an iced tea with light ice.
+on the side|dipisah|Can I get the cream on the side?
+whipped cream|krim kocok|Do you want whipped cream on top?
+a splash of|sedikit saja (cairan)|Just a splash of milk, please.
+drip coffee|kopi seduh biasa|Our drip coffee is fresh.
+pour-over|kopi seduh manual|The pour-over takes about four minutes.
+It comes with|Sudah termasuk|It comes with vanilla syrup.
+steamed milk|susu panas berbusa|A latte is mostly espresso and steamed milk.
+Would you like room for cream?|Disisakan ruang untuk krim?|Would you like room for cream in that?
+seasonal|musiman|The seasonal drink is pumpkin spice.
+swap|ganti|Can I swap the syrup for honey?`,`
+A customer can't drink regular milk. What do you offer?|oat milk|No problem, we can make it with oat milk.
+The customer finds it too sweet. What do you offer?|half sweet|I can make it half sweet for you.
+They want more caffeine. What do you suggest?|shot of espresso|I can add a shot of espresso.
+How do you ask about space for cream?|room for cream|Would you like room for cream?
+What if they don't want sauce poured on the food?|on the side|Sure, I'll put the sauce on the side.`);
+
+add("Cafe: Register & Payment",`
+Your total comes to|Totalnya|Your total comes to twelve fifty.
+Cash or card?|Tunai atau kartu?|Will that be cash or card?
+You can tap or insert your card.|Bisa tap atau masukkan kartu|You can tap or insert your card right here.
+It got declined.|Kartunya ditolak|I'm sorry, it got declined.
+Would you like a receipt?|Mau struk?|Would you like a receipt with that?
+Out of twenty?|Uangnya dua puluh ya?|Out of twenty? Here's your change.
+keep the change|ambil saja kembaliannya|Keep the change, have a good one.
+leave a tip|memberi tip|Many people leave a tip at the counter.
+gift card|kartu hadiah|You can use a gift card too.
+void|membatalkan transaksi|I need to void that order.
+overcharge|kelebihan menagih|I think we overcharged you, let me fix that.
+break a fifty|menukar pecahan lima puluh|Can you break a fifty for me?
+loyalty program|program pelanggan setia|Do you want to join our loyalty program?
+on the house|gratis dari kami|Your coffee is on the house today.
+Have a good one!|Semoga harimu baik!|Thanks a lot. Have a good one!`,`
+The order is twelve dollars. How do you tell the customer?|your total comes to|Your total comes to twelve dollars.
+The card does not work. What do you say politely?|declined|I'm sorry, it looks like the card got declined.
+You made them wait too long. How do you offer a free drink?|on the house|I'm sorry about the wait. This one's on the house.
+The customer was charged twice. What do you say?|let me fix that|I'm so sorry about that. Let me fix that right away.
+How do you say goodbye at the counter?|have a good one|Thank you! Have a good one.`);
+
+add("Cafe: Handling Problems",`
+I'm so sorry about that.|Maaf sekali|I'm so sorry about that, let me help.
+Let me remake that for you.|Saya buatkan ulang ya|Let me remake that for you right away.
+My apologies for the wait.|Maaf sudah menunggu|My apologies for the wait, we're short today.
+mix-up|kekeliruan|There was a mix-up with your order.
+I understand how frustrating that is.|Saya paham itu menjengkelkan|I understand how frustrating that is.
+Let me make it right.|Biar saya perbaiki|Let me make it right for you.
+lukewarm|suam-suam kuku|Sorry your latte was lukewarm.
+spill|tumpah|Watch out, there's a spill near the door.
+Bear with me.|Mohon sabar sebentar|Bear with me, the register is slow today.
+get the manager|memanggil manajer|I'll get the manager for you.
+straighten out|meluruskan masalah|Let's straighten this out.
+follow through|menepati sampai tuntas|I'll follow through on that for you.
+calm down|tenang|Let's all calm down and sort it out.
+I appreciate your patience.|Terima kasih sudah sabar|I appreciate your patience.
+backed up|menumpuk, antre panjang|We're a little backed up right now.`,`
+A customer says the coffee is cold. What do you do?|remake that|I'm so sorry. Let me remake that for you.
+The line is very long. How do you apologize?|apologies for the wait|My apologies for the wait.
+The computer is slow. What do you ask the customer?|bear with me|Please bear with me for a moment.
+Two orders got switched. How do you explain?|mix-up|I'm sorry, there was a mix-up with your order.
+They waited calmly. How do you thank them?|appreciate your patience|I really appreciate your patience.`);
+
+add("Cafe: Coworkers & Shifts",`
+Can you cover my shift?|Bisa gantikan shiftku?|Can you cover my shift on Sunday?
+swap shifts|tukar jadwal|Do you want to swap shifts this week?
+clock in|absen masuk|Don't forget to clock in.
+clock out|absen pulang|I'll clock out at nine.
+take a break|istirahat|You should take a break now.
+I've got your back.|Aku bantu kamu|Don't worry, I've got your back.
+Behind you!|Awas, aku di belakang!|Behind you! Hot coffee coming through.
+get the hang of it|mulai terbiasa|You'll get the hang of it soon.
+show someone the ropes|mengajari karyawan baru|Maria will show you the ropes.
+slow day|hari sepi|It's been a pretty slow day.
+rush|jam ramai|The morning rush was crazy.
+keep an eye on|mengawasi|Could you keep an eye on the register?
+step in|turun tangan|I can step in if you need a hand.
+heads up|sekadar info|Just a heads up, we're low on cups.
+team player|orang yang mau bekerja sama|She's a real team player.`,`
+You can't work on Sunday. What do you ask your coworker?|cover my shift|Could you cover my shift on Sunday?
+A new worker is nervous. How do you encourage them?|get the hang of it|Don't worry, you'll get the hang of it.
+You are walking behind a coworker with hot coffee. What do you say?|behind you|Behind you, hot coffee!
+You need to leave the register for a minute. What do you ask?|keep an eye on|Could you keep an eye on the register?
+How do you warn your team that cups are almost gone?|heads up|Just a heads up, we're almost out of cups.`);
+
+add("Cafe: Cleaning, Stock & Closing",`
+wipe down|mengelap sampai bersih|Please wipe down the tables.
+restock|mengisi ulang stok|I'll restock the napkins.
+running low|hampir habis|We're running low on oat milk.
+sanitize|mensterilkan|Sanitize the counter every hour.
+rinse out|membilas|Rinse out the pitcher after each use.
+top off|menambah sampai penuh|Can you top off the sugar jars?
+closing duties|tugas tutup toko|Here are your closing duties.
+lock up|mengunci toko|I'll lock up tonight.
+break down|membongkar (kardus, alat)|Break down these boxes, please.
+inventory|stok barang|We do inventory on Mondays.
+expired|kedaluwarsa|This milk is expired.
+rotate the stock|pakai stok lama dulu|Remember to rotate the stock.
+spotless|bersih sekali|The counter looks spotless.
+wrap up|menyelesaikan|Let's wrap up and go home.
+call it a day|sudah cukup hari ini|We're done, let's call it a day.`,`
+The oat milk is almost gone. What do you tell your manager?|running low|We're running low on oat milk.
+The tables are dirty. What will you do?|wipe down|I'll wipe down the tables right now.
+The napkin holder is empty. What will you do?|restock|I'll restock the napkins.
+Everything is finished at night. What do you say to your team?|call it a day|Great work, everyone. Let's call it a day.
+Who will lock the door tonight? Say it's you.|lock up|I can lock up tonight.`);
+
+add("Restaurant: Greeting & Seating",`
+How many in your party?|Untuk berapa orang?|Good evening! How many in your party?
+Do you have a reservation?|Sudah reservasi?|Hi, do you have a reservation with us?
+Right this way.|Mari ikut saya|Your table is ready. Right this way.
+booth or table|sofa atau meja biasa|Would you like a booth or table?
+It'll be about fifteen minutes.|Sekitar lima belas menit|It'll be about fifteen minutes for a table.
+waitlist|daftar tunggu|I can add you to the waitlist.
+I'll be your server tonight.|Saya pelayan Anda malam ini|My name is Ayu, and I'll be your server tonight.
+Can I start you off with a drink?|Mau minum dulu?|Can I start you off with a drink?
+walk-in|tamu tanpa reservasi|We have a few walk-ins tonight.
+high chair|kursi bayi|Do you need a high chair?
+patio|area luar|We have seats on the patio.
+fully booked|penuh dipesan|We're fully booked until eight.
+seat|mengantar ke kursi|I'll seat them at table five.
+Make yourselves comfortable.|Silakan santai|Make yourselves comfortable.
+Enjoy your meal.|Selamat makan|Here you go. Enjoy your meal.`,`
+Guests arrive. How do you ask the number of people?|in your party|Good evening! How many in your party?
+There is no table yet. What can you offer?|waitlist|I can add you to the waitlist.
+The table is ready. How do you lead them?|right this way|Right this way, please.
+How do you introduce yourself to the table?|your server|Hi, I'll be your server tonight.
+How do you offer drinks first?|start you off|Can I start you off with a drink?`);
+
+add("Restaurant: Menu & Recommending",`
+today's special|menu spesial hari ini|Today's special is grilled salmon.
+I'd go with|Saya sarankan|Honestly, I'd go with the steak.
+house favorite|andalan restoran|The fried chicken is a house favorite.
+It's on the spicy side.|Agak pedas|Just so you know, it's on the spicy side.
+appetizer|makanan pembuka|Would you like an appetizer?
+entrée|makanan utama (US)|Every entrée comes with a salad.
+side dish|menu pendamping|You can pick one side dish.
+How would you like that cooked?|Mau tingkat kematangan apa?|How would you like that cooked?
+medium rare|setengah matang|I'll have it medium rare.
+dressing|saus salad|What dressing would you like?
+portion|porsi|The portions are pretty generous.
+goes well with|cocok dengan|The soup goes well with our bread.
+made from scratch|dibuat dari nol|Our sauces are made from scratch.
+mouthwatering|menggugah selera|That dessert looks mouthwatering.
+Are you ready to order?|Sudah siap pesan?|Are you ready to order, or do you need a minute?`,`
+A guest asks what is good here. What do you say?|i'd go with|Honestly, I'd go with the grilled salmon.
+The dish is hot. How do you warn the guest?|spicy side|Just so you know, it's on the spicy side.
+A guest orders steak. What do you ask next?|that cooked|How would you like that cooked?
+What can you say about your most popular dish?|house favorite|The fried chicken is a house favorite.
+How do you suggest bread with the soup?|goes well with|The soup goes well with our fresh bread.`);
+
+add("Restaurant: Serving & Table Checks",`
+Here you go.|Ini pesanannya|Here you go, one chicken sandwich.
+Careful, the plate is hot.|Hati-hati, piringnya panas|Careful, the plate is very hot.
+How is everything tasting?|Bagaimana rasanya?|How is everything tasting so far?
+Can I get you anything else?|Ada lagi yang bisa dibantu?|Can I get you anything else?
+refill|isi ulang minum|Would you like a refill?
+Let me clear that for you.|Saya angkat ya|Let me clear that for you.
+Are you still working on that?|Masih mau dimakan?|Are you still working on that?
+box it up|membungkus sisa makanan|Would you like me to box it up?
+save room for dessert|sisakan untuk penutup|I hope you saved room for dessert.
+I'll be right back with that.|Segera saya bawakan|Extra napkins? I'll be right back with that.
+silverware|alat makan (US)|Let me grab you some clean silverware.
+bring out|menghidangkan|I'll bring out your food shortly.
+run food|mengantar makanan|Can you run food to table six?
+check on|memeriksa keadaan|I'll check on your order.
+No rush at all.|Tidak perlu buru-buru|Here's your check, no rush at all.`,`
+Two minutes after serving, what do you ask?|how is everything|How is everything tasting so far?
+The guest's glass is empty. What do you offer?|refill|Would you like a refill?
+There is food left on the plate. What do you ask?|still working on|Are you still working on that?
+The guest wants to take food home. What do you offer?|box it up|Sure, I can box it up for you.
+The food is late. What will you do?|check on|Let me check on your order right now.`);
+
+add("Restaurant: Kitchen Talk",`
+Heard!|Siap, dimengerti!|Two burgers, no onions. Heard!
+in the weeds|keteteran|I'm totally in the weeds right now.
+eighty-six|menu habis atau dicoret|We had to eighty-six the salmon.
+on the fly|segera, mendadak|I need fries on the fly.
+prep|menyiapkan bahan|I'll prep the vegetables.
+Corner!|Awas, aku belok!|Corner! I'm coming through.
+Hot behind!|Awas panas di belakang!|Hot behind! Watch your back.
+ticket|kertas pesanan|We have ten tickets waiting.
+fire|mulai masak sekarang|Chef, can you fire table four?
+two-top|meja dua orang|I've got a two-top by the window.
+behind on|tertinggal|We're behind on the dishes.
+hands full|sibuk sekali|I've got my hands full here.
+pick up the pace|percepat|We need to pick up the pace.
+the walk-in|kulkas ruangan|The lettuce is in the walk-in.
+double-check|cek ulang|Let me double-check that ticket.`,`
+The chef gives you an order. How do you say you got it?|heard|Heard, chef!
+You have far too many tables. What do you say?|in the weeds|I'm in the weeds. Can someone help me?
+You are not sure the order is right. What will you do?|double-check|Let me double-check the ticket.
+You carry a hot pan behind a coworker. What do you shout?|hot behind|Hot behind!
+The team is too slow. What do you say nicely?|pick up the pace|Let's pick up the pace, everyone.`);
+
+add("Restaurant: Complaints & Allergies",`
+Do you have any allergies?|Ada alergi?|Before you order, do you have any allergies?
+I'm allergic to|Saya alergi|I'm allergic to peanuts.
+contains|mengandung|This sauce contains dairy.
+gluten-free|bebas gluten|We have a gluten-free option.
+cross-contamination|tercampur antar bahan|We're careful about cross-contamination.
+Let me check with the kitchen.|Saya tanyakan ke dapur|Let me check with the kitchen for you.
+undercooked|kurang matang|I think this chicken is undercooked.
+overdone|terlalu matang|My steak is a bit overdone.
+send it back|mengembalikan makanan|Would you like to send it back?
+That's not what I ordered.|Itu bukan pesanan saya|Excuse me, that's not what I ordered.
+We'll take that off your bill.|Kami hapus dari tagihan|We'll take that off your bill.
+look into it|menyelidikinya|I'll look into it right away.
+make it up to you|menebusnya|Let us make it up to you with dessert.
+Thanks for letting me know.|Terima kasih infonya|Thanks for letting me know.
+safe to eat|aman dimakan|I want to make sure it's safe to eat.`,`
+What must you ask before taking an order?|any allergies|Do you have any allergies?
+A guest asks if the sauce has nuts, and you are not sure. What do you say?|check with the kitchen|Let me check with the kitchen to be sure.
+A guest says the steak is overcooked. What do you offer?|send it back|I'm sorry. Would you like to send it back?
+You want to remove the dish from the price. What do you say?|off your bill|We'll take that off your bill.
+How do you offer something to say sorry?|make it up to you|Let us make it up to you with a free dessert.`);
+
+add("Restaurant: Check & Goodbye",`
+Could we get the check?|Minta tagihannya|Excuse me, could we get the check?
+Are you paying together or separately?|Bayar digabung atau sendiri?|Are you paying together or separately?
+Whenever you're ready.|Kapan saja Anda siap|I'll leave this here, whenever you're ready.
+I'll take that for you.|Saya ambil ya|Are you all set? I'll take that for you.
+gratuity|uang tip|Gratuity is included for large groups.
+sign here|tanda tangan di sini|Just sign here, please.
+We hope to see you again.|Sampai jumpa lagi|Thank you, we hope to see you again.
+How was your visit?|Bagaimana kunjungannya?|So, how was your visit today?
+closing time|jam tutup|It's almost closing time.
+leftovers|sisa makanan|Don't forget your leftovers.
+You're all set.|Sudah beres|Here's your card. You're all set.
+rave about|memuji-muji|My friends rave about this place.
+worth it|sepadan|It was expensive, but totally worth it.
+come back|datang lagi|Please come back soon.
+Get home safe.|Hati-hati di jalan|Good night, get home safe.`,`
+Guests want to pay. How do you ask about splitting?|together or separately|Are you paying together or separately?
+You leave the bill but don't want to rush them. What do you say?|whenever you're ready|Whenever you're ready, no rush.
+Payment is finished. What do you say?|all set|You're all set. Thank you!
+How do you invite them to return?|see you again|We hope to see you again.
+Guests leave late at night. What do you say?|get home safe|Good night, and get home safe.`);
+
+add("Job Hunting & Interview",`
+apply for|melamar|I'd like to apply for the barista position.
+Are you hiring?|Apa sedang cari karyawan?|Hi, are you hiring right now?
+hands-on experience|pengalaman langsung|I have hands-on experience with customers.
+quick learner|cepat belajar|I'm a quick learner.
+work under pressure|bekerja di bawah tekanan|I can work under pressure.
+strength|kelebihan|My biggest strength is staying calm.
+weakness|kekurangan|My weakness is that I can be too careful.
+reliable|bisa diandalkan|I'm punctual and reliable.
+availability|jadwal tersedia|My availability is flexible.
+take on|menerima tanggung jawab|I'm happy to take on more tasks.
+stand out|menonjol|What makes me stand out is my attitude.
+thrive|berkembang pesat|I thrive in a busy environment.
+eager|sangat ingin|I'm eager to learn.
+hourly rate|upah per jam|What's the hourly rate?
+I appreciate the opportunity.|Terima kasih atas kesempatannya|I appreciate the opportunity to meet you.`,`
+Why should we hire you?|quick learner|I'm a quick learner and I'm very reliable.
+How do you handle busy hours?|under pressure|I work well under pressure and stay calm.
+When can you work?|availability|My availability is flexible, including weekends.
+What kind of workplace do you like?|thrive|I thrive in a busy, friendly environment.
+The interview is over. What do you say?|appreciate the opportunity|Thank you. I really appreciate the opportunity.`);
+
+add("Schedules & Talking to Your Boss",`
+Do you have a minute?|Ada waktu sebentar?|Do you have a minute to talk?
+I was wondering if|Saya ingin tanya apakah|I was wondering if I could leave early.
+time off|cuti atau libur|I'd like to request some time off.
+in advance|jauh-jauh hari|Please tell me in advance.
+on short notice|mendadak|Sorry to ask on short notice.
+pay stub|slip gaji|Could I get a copy of my pay stub?
+overtime|lembur|Do we get paid for overtime?
+feedback|masukan|I'd love some feedback.
+fill in for|menggantikan|I can fill in for him tonight.
+work out|bisa diatur, berhasil|I hope the schedule works out.
+push back|memundurkan jadwal|Can we push back the meeting?
+keep you posted|terus mengabari|I'll keep you posted.
+touch base|mengobrol singkat|Let's touch base on Monday.
+commitment|komitmen|I have a family commitment on Friday.
+go the extra mile|berusaha lebih|She always goes the extra mile.`,`
+You want to talk to your manager. How do you start?|do you have a minute|Hi, do you have a minute?
+You want a day off next week. How do you ask politely?|i was wondering if|I was wondering if I could take Monday off.
+You must ask for something very late. How do you apologize?|short notice|I'm sorry to ask on such short notice.
+Your manager wants news about your visa appointment. What do you promise?|keep you posted|Sure, I'll keep you posted.
+A coworker is sick tonight. What do you offer?|fill in for|I can fill in for her tonight.`);
+
+add("Emergencies & Safety",`
+Call nine one one.|Telepon nomor darurat|Someone fainted. Call nine one one!
+first aid kit|kotak P3K|Where's the first aid kit?
+I burned my hand.|Tanganku terbakar|Ouch, I burned my hand.
+slippery|licin|Careful, the floor is slippery.
+fire exit|pintu darurat|The fire exit is in the back.
+pass out|pingsan|A customer just passed out.
+bleeding|berdarah|His finger is bleeding.
+Stay with me.|Tetap sadar ya|Stay with me, help is coming.
+injury|cedera|You have to report any injury.
+hazard|bahaya|That loose cable is a hazard.
+evacuate|mengungsi, keluar gedung|We need to evacuate now.
+I need help right away.|Saya butuh bantuan segera|Please, I need help right away.
+I lost my wallet.|Dompetku hilang|Excuse me, I lost my wallet.
+file a report|membuat laporan|I'd like to file a report.
+Are you all right?|Kamu tidak apa-apa?|That was a bad fall. Are you all right?`,`
+Someone falls at work. What do you ask first?|are you all right|Oh no, are you all right?
+The floor is wet. How do you warn people?|slippery|Be careful, the floor is slippery.
+A coworker cuts a finger. What do you look for?|first aid kit|Where's the first aid kit?
+A customer is not breathing well. What do you tell your coworker?|call nine one one|Call nine one one right now!
+You can't find your wallet. What do you say?|lost my wallet|Excuse me, I lost my wallet.`);
+
+add("Opinions & Polite Disagreement",`
+If you ask me,|Kalau menurutku,|If you ask me, mornings are the best shift.
+I see your point, but|Aku paham, tapi|I see your point, but it might be too slow.
+I couldn't agree more.|Setuju sekali|I couldn't agree more.
+I'm not so sure about that.|Aku kurang yakin soal itu|Hmm, I'm not so sure about that.
+That's a fair point.|Masuk akal juga|That's a fair point.
+on the other hand|di sisi lain|On the other hand, the pay is better.
+it depends on|tergantung|It depends on the schedule.
+Have you considered|Sudah dipikirkan belum|Have you considered taking the train?
+I'm leaning toward|Aku cenderung memilih|I'm leaning toward the morning shift.
+a deal breaker|hal yang membatalkan|No weekends off is a deal breaker.
+in the long run|dalam jangka panjang|It saves money in the long run.
+weigh the options|menimbang pilihan|Let me weigh the options.
+compromise|jalan tengah|Let's find a compromise.
+No offense, but|Jangan tersinggung ya, tapi|No offense, but I think this is better.
+Fair enough.|Baiklah, masuk akal|You'd rather stay? Fair enough.`,`
+What is the best time of day, in your opinion?|if you ask me|If you ask me, the morning is the best time.
+I think city life is better than a small town. Do you agree?|see your point|I see your point, but small towns are calmer.
+Learning English takes practice, right?|couldn't agree more|I couldn't agree more.
+Is it better to walk or take the subway?|it depends on|It depends on the distance.
+Which shift do you want, morning or night?|leaning toward|I'm leaning toward the morning shift.`);
+
+add("Telling Stories",`
+You won't believe this.|Kamu tidak akan percaya|You won't believe this. I met an actor today!
+So get this,|Coba dengar,|So get this, the customer tipped fifty dollars.
+out of nowhere|tiba-tiba|The rain came out of nowhere.
+end up|akhirnya jadi|We ended up walking home.
+turn out|ternyata|It turned out he was my neighbor.
+at first|awalnya|At first I was nervous.
+all of a sudden|mendadak|All of a sudden, the lights went out.
+long story short|singkatnya|Long story short, I got the job.
+the best part|bagian terbaiknya|The best part was the free food.
+freak out|panik|I totally freaked out.
+crack up|tertawa terbahak|Everyone cracked up.
+run into|tidak sengaja bertemu|I ran into my old boss.
+in the middle of|sedang di tengah|I was in the middle of my shift.
+as it happens|kebetulan|As it happens, I speak a little Spanish.
+You had to be there.|Harus lihat sendiri|It was so funny. You had to be there.`,`
+Tell me about something surprising today.|you won't believe|You won't believe what happened at work today.
+How did your day finish?|ended up|I ended up staying late to help the team.
+Did you meet anyone you know this week?|ran into|Yes, I ran into my neighbor at the store.
+How did you feel on your first day?|at first|At first I was nervous, but then I relaxed.
+Can you give me the short version?|long story short|Long story short, everything worked out.`);
+
+add("Sounding Sharp (C1)",`
+That being said,|Meski begitu,|The job is tiring. That being said, I enjoy it.
+for what it's worth|sekadar pendapatku|For what it's worth, you did great.
+I'm on the fence.|Aku masih ragu|I'm on the fence about moving.
+a steep learning curve|banyak yang harus dipelajari cepat|The first week was a steep learning curve.
+hit the ground running|langsung sigap sejak awal|I want to hit the ground running.
+read the room|peka suasana|A good server knows how to read the room.
+go above and beyond|melampaui harapan|She goes above and beyond for guests.
+second nature|jadi kebiasaan otomatis|Now making lattes is second nature.
+from my perspective|dari sudut pandangku|From my perspective, it's a smart move.
+make the most of|memanfaatkan sebaik mungkin|I want to make the most of this year.
+step out of my comfort zone|keluar dari zona nyaman|I like to step out of my comfort zone.
+get the ball rolling|memulai|Let's get the ball rolling.
+play it by ear|lihat situasi nanti|We'll play it by ear.
+blessing in disguise|hikmah terselubung|Losing that job was a blessing in disguise.
+It goes without saying|Sudah pasti|It goes without saying that safety comes first.`,`
+How was your first week at a new job?|steep learning curve|It was a steep learning curve, but I enjoyed it.
+Do you want to move to Virginia or stay in New York?|on the fence|Honestly, I'm still on the fence.
+Is speaking English still hard for you?|second nature|Not yet second nature, but I'm getting there.
+What are your plans for this weekend?|play it by ear|I don't know yet. I'll play it by ear.
+What is your goal for this year abroad?|make the most of|I want to make the most of every day.`);
