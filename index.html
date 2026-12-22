@@ -16,7 +16,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-t
 nav a{flex:1;text-align:center;padding:12px;font-size:13px}
 </style></head><body>
 <header><h1>🇺🇸 SpeakUS</h1><p id="stat"></p></header><main id="app"></main>
-<nav><a href="#">🏠 Materi</a><a href="#review">🔁 Ulang</a><a href="#all">🔍 Semua</a><a href="#set">⚙️ Setting</a></nav>
+<nav><a href="#">🏠 Materi</a><a href="#talk">&#128483; Talk</a><a href="#review">🔁 Ulang</a><a href="#all">🔍 Semua</a><a href="#set">⚙️ Setting</a></nav>
 <script src="data.js"></script>
 <script>
 const $=s=>document.querySelector(s), KEY='speakus';
@@ -29,8 +29,8 @@ let queue=[],pos=0,shown=false,playing=0;
 function say(text,rate=S.rate){return new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;
  const v=speechSynthesis.getVoices().find(v=>v.name===S.voice)||speechSynthesis.getVoices().find(v=>/en[-_]US/i.test(v.lang));
  if(v)u.voice=v;u.onend=u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u)})}
-let rec=null,mr=null,mine='';
-const stop=()=>{playing=0;speechSynthesis.cancel();if(rec){rec.onresult=rec.onerror=rec.onend=null;rec.abort();rec=null}if(mr){mr.onstop=null;mr.stream.getTracks().forEach(t=>t.stop());mr=null}};
+let rec=null,mr=null,mine='',run=0;
+const stop=()=>{playing=0;run++;speechSynthesis.cancel();if(rec){rec.onresult=rec.onerror=rec.onend=null;rec.abort();rec=null}if(mr){mr.onstop=null;mr.stream.getTracks().forEach(t=>t.stop());mr=null}};
 function touch(){if(!S.dates.includes(day())){S.dates.push(day());save()}header()}
 function header(){let n=0,i=S.dates.includes(day())?0:-1;while(S.dates.includes(day(i-n)))n++;
  const ok=ITEMS.filter(x=>S.p[x.k]?.box>0).length;$('#stat').textContent=`🔥 ${n} hari beruntun · ${ok}/${ITEMS.length} hafal`}
@@ -42,6 +42,7 @@ function route(){stop();const h=location.hash.slice(1),[v,a]=h.split('/'),app=$(
  if(v==='day'){const d=+a,list=ITEMS.filter(x=>x.d===d);
   app.innerHTML=`<h3>Hari ${d+1}: ${DAYS[d][0]}</h3><div class="row"><button class="p" onclick="cards(${d})">🃏 Latihan kartu</button><button id="pl" onclick="playAll(${d})">▶️ Putar semua</button></div><div class="row"><button onclick="location.hash='shadow/${d}'">&#127908; Shadowing</button><button onclick="location.hash='qa/${d}'">&#128172; Tanya jawab</button></div><br>`+list.map(item).join('')}
  else if(v==='cards')card();
+ else if(v==='talk')talk();
  else if(v==='shadow'){sh={d:+a,i:0};shadow()}
  else if(v==='qa'){qa={d:+a,i:0};quiz()}
  else if(v==='review'){const due=ITEMS.filter(x=>S.p[x.k]&&S.p[x.k].due<=day());
@@ -113,6 +114,67 @@ function quiz(){const list=QA[qa.d],[q,target,model]=list[qa.i];
   $('#res').innerHTML=`<p><small>Kamu bilang:</small><br>"${h}"</p><p><b>${ok?'&#9989; Ungkapan target sudah dipakai!':'&#128260; Ungkapan target belum terdengar, coba lagi.'}</b></p>`});
  $('#show').onclick=()=>{$('#model').innerHTML=`<p>${model}</p><div class="row"><button ${sound(model)}>&#128266; Dengar contoh</button></div>`};
  say(q)}
+// ---- Talk: role-play (skrip bawaan atau Gemini) ----
+const KK='speakus_key'; // key hanya di HP ini, tidak ikut cadangan
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SC=[
+['Cafe: melayani pesanan','You are a customer ordering at a busy New York cafe. The learner is the barista.',
+ [["Hi! Can I get a large iced latte with oat milk?","Sure thing. For here or to go?"],["To go, please. Oh, and do you have any muffins left?","Let me double-check. We've got blueberry and banana."],["Hmm, I ordered oat milk, but this tastes like regular milk.","I'm so sorry about that. Let me remake it for you right away."]]],
+['Restoran: jadi server','You are a guest at a restaurant in Virginia. The learner is your server.',
+ [["Hi, we have a table for two under Sam.","Welcome! Right this way. Can I start you off with something to drink?"],["What do you recommend tonight?","The grilled chicken is really popular, and it comes with a side salad."],["Could we get the check, please?","Of course. I'll be right back with that."]]],
+['Tempat kerja: bicara dengan manajer','You are the shift manager at a restaurant. The learner is a new employee.',
+ [["Hey, can you cover the closing shift on Friday?","I'll get back to you on that by tonight."],["We're slammed. Can you give the kitchen a hand?","Heard. I'll head back there right now."],["How's your first week going?","Pretty good. I'm still settling in, but I'm getting the hang of it."]]],
+['Daily life: ngobrol dengan tetangga','You are a friendly neighbor in Virginia chatting with the learner, who just moved in.',
+ [["Hi there! Did you just move in?","Yes, last week. I'm still settling in."],["How do you like the neighborhood so far?","I love it. The grocery store is within walking distance."],["Well, let me know if you need anything.","That's really kind of you. It was great chatting with you."]]],
+['Interview kerja','You are a hiring manager interviewing the learner for a cafe or restaurant job.',
+ [["So, tell me a little about yourself.","I'm a hard worker, I enjoy working with people, and I learn quickly."],["How do you handle a really busy shift?","I stay calm, prioritize, and communicate with my team."],["When could you start?","I could start as soon as next Monday."]]]];
+let chat;
+const aiOn=()=>!!(S.ai&&localStorage.getItem(KK));
+function talk(){const hasKey=!!localStorage.getItem(KK);
+ $('#app').innerHTML=`<div class="card"><h3>Talk</h3><label><input type="checkbox" id="ai" ${S.ai?'checked':''}> AI Gemini ${S.ai?'ON':'OFF'}</label>
+ <p><small>ON: ngobrol bebas + koreksi (butuh internet). OFF: skrip bawaan.</small></p>
+ ${S.ai?`<details ${hasKey?'':'open'}><summary>Pengaturan AI ${hasKey?'(key tersimpan)':''}</summary>
+ <div class="row"><input id="key" type="password" placeholder="Tempel API key di sini"></div>
+ <div class="row"><input id="model" value="${esc(S.model||'gemini-3.5-flash-lite')}"></div>
+ <div class="row"><button class="p" id="sk">Simpan</button><button id="dk">Hapus key</button></div>
+ <small>Jangan cerita hal pribadi: di paket gratis, Google bisa memakai percakapan untuk memperbaiki produknya.</small></details>`:''}</div>`
+ +SC.map((s,i)=>`<button class="card" style="width:100%;text-align:left" onclick="start(${i})"><b>${s[0]}</b></button>`).join('');
+ $('#ai').onchange=e=>{S.ai=e.target.checked;save();talk()};
+ if(S.ai){$('#sk').onclick=()=>{const k=$('#key').value.trim();if(k)localStorage.setItem(KK,k);S.model=$('#model').value.trim();save();talk()};
+  $('#dk').onclick=()=>{localStorage.removeItem(KK);talk()}}}
+function start(i){if(S.ai&&!aiOn())return alert('Simpan API key dulu, atau matikan AI.');stop();scrollTo(0,0);
+ const learned=ITEMS.filter(x=>S.p[x.k]),pool=learned.length>4?learned:ITEMS.filter(x=>x.d===0);
+ chat={i,ai:aiOn(),n:0,busy:false,hist:[],target:[...pool].sort(()=>Math.random()-.5).slice(0,4).map(x=>x.en)};
+ $('#app').innerHTML=`<div class="card"><b>${SC[i][0]}</b><br><small>${chat.ai?'Coba pakai: '+chat.target.map(esc).join(' · '):'Jawab dengan suaramu, lalu bandingkan dengan contoh.'}</small>
+ <div class="row"><button onclick="stop();talk()">&#11013; Pilih skenario lain</button></div></div><div id="log"></div>
+ <div class="card"><div class="row"><button class="p" id="mic">&#127897; Bicara</button></div><div class="row"><input id="txt" placeholder="atau ketik di sini" style="flex:3"><button id="send">Kirim</button></div><p id="info"></p></div>`;
+ $('#mic').onclick=e=>{if(!chat.busy)listen(e.target,reply)};
+ $('#send').onclick=()=>{const v=$('#txt').value.trim();if(v&&!chat.busy){touch();reply(v)}};
+ chat.ai?ask('(Start the role-play now with your first line.)',true):bot(SC[i][2][0][0])}
+function bubble(html,me){const d=document.createElement('div');d.className='card';if(me)d.style.cssText='margin-left:40px;background:#e3eefc';d.innerHTML=html;$('#log').append(d);d.scrollIntoView({behavior:'smooth',block:'center'});return d}
+function bot(text){const d=bubble(esc(text)+'<div class="row"><button>&#128266; Dengar lagi</button></div>');d.querySelector('button').onclick=()=>say(text);say(text)}
+function reply(text){$('#txt').value='';bubble(esc(text),true);
+ if(chat.ai)return ask(text);
+ const lines=SC[chat.i][2],model=lines[chat.n][1],d=bubble(`<small>Contoh jawaban natural:</small><br>${esc(model)}<div class="row"><button>&#128266; Dengar contoh</button></div>`);
+ d.querySelector('button').onclick=()=>say(model);chat.n++;
+ if(chat.n<lines.length)bot(lines[chat.n][0]);else{bubble('&#127881; Selesai! Ulangi lagi sampai lancar.');$('#mic').disabled=$('#send').disabled=true}}
+async function ask(text,first){const c=chat,my=run,info=$('#info');c.busy=true;info.textContent='AI sedang menjawab...';
+ const turns=[...c.hist,{role:'user',parts:[{text}]}],S_={type:'STRING'};
+ try{const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model||'gemini-3.5-flash-lite')}:generateContent`,{method:'POST',
+  headers:{'Content-Type':'application/json','x-goog-api-key':localStorage.getItem(KK)},body:JSON.stringify({
+  systemInstruction:{parts:[{text:`${SC[c.i][1]} You are helping an Indonesian B1/B2 learner reach C1 spoken American English. Stay in character. "reply": your next line, natural American English, max 2 short sentences, ending so the learner can respond. "feedback": in Indonesian, one or two short sentences on the learner's last message (grammar or word choice); ignore punctuation and capitals since it is speech-to-text; empty for the opening line. "better": a more natural, fluent way to say the learner's last message; empty if already natural or for the opening line. Encourage these expressions when they fit: ${c.target.join('; ')}.`}]},
+  contents:turns,generationConfig:{responseMimeType:'application/json',responseSchema:{type:'OBJECT',properties:{reply:S_,feedback:S_,better:S_},required:['reply','feedback','better']}}})});
+  if(!res.ok)throw res.status;
+  const data=await res.json(),o=JSON.parse(data.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text||'').join(''));
+  if(my!==run&&c!==chat||!document.contains(info))return;
+  c.hist=[...turns,{role:'model',parts:[{text:JSON.stringify(o)}]}].slice(-20);if(c.hist[0].role==='model')c.hist.shift();
+  info.textContent='';
+  if(!first&&(o.feedback||o.better)){const d=bubble(`<small>&#9997; Koreksi</small><br>${esc(o.feedback)}${o.better?`<br><b>${esc(o.better)}</b><div class="row"><button>&#128266; Dengar</button></div>`:''}`);const b=d.querySelector('button');if(b)b.onclick=()=>say(o.better)}
+  bot(o.reply)}
+ catch(e){if(!document.contains(info))return;
+  info.textContent=e===429?'Jatah gratis habis sementara. Tunggu 1 menit, atau coba besok.':e===404?'Nama model tidak ditemukan. Ganti di Pengaturan AI.':e===400||e===401||e===403?'API key ditolak. Cek di Pengaturan AI.':'Gagal terhubung. Cek internet lalu kirim lagi.';
+  if(first)bubble('Ketik "Hi" lalu Kirim untuk memulai.')}
+ finally{c.busy=false}}
 speechSynthesis.getVoices();onhashchange=route;route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
