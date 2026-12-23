@@ -25,7 +25,7 @@ let S={p:{},done:{},dates:[],rate:0.9,voice:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const dn=d=>d+Math.floor(d/6)+1; // hari ke-7, 14, 21, 28 = review
-const WEEKS=['Daily Life','Cafe','Restoran','Kerja & Lancar'];
+const WEEKS=['Daily Life','Cafe','Restoran','Kerja & Lancar','Pabrik','Ekspedisi','Upgrade C1'];
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
 let queue=[],pos=0,shown=false,playing=0;
 function say(text,rate=S.rate){return new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;
@@ -59,8 +59,8 @@ function route(){stop();const h=location.hash.slice(1),[v,a]=h.split('/'),app=$(
  else if(v==='prog')progress();
  else app.innerHTML=WEEKS.map((w,n)=>`<h3>Minggu ${n+1}: ${w}</h3>`+DAYS.slice(n*6,n*6+6).map(([title],j)=>{const d=n*6+j,l=ITEMS.filter(x=>x.d===d),ok=l.filter(x=>S.p[x.k]?.box>0).length;
   return `<a class="card" href="#day/${d}"><b>Hari ${dn(d)}: ${title}</b><br><small>${ok}/${l.length} hafal · latihan kartu ${S.done[d]||0}x</small></a>`}).join('')+
-  `<button class="card" style="width:100%;text-align:left" onclick="cards('w${n}')"><b>&#128257; Hari ${n*7+7}: Review Minggu ${n+1}</b><br><small>Kartu acak dari 6 hari di atas</small></button>`).join('')+
-  `<button class="card" style="width:100%;text-align:left" onclick="cards('all')"><b>&#127942; Hari 29-30: Ujian Akhir</b><br><small>30 kartu acak dari semua materi</small></button>`}
+  `<button class="card" style="width:100%;text-align:left" onclick="cards('w${n}')"><b>&#128257; Hari ${dn(Math.min(n*6+5,DAYS.length-1))+1}: Review Minggu ${n+1}</b><br><small>Kartu acak dari materi minggu ini</small></button>`).join('')+
+  `<button class="card" style="width:100%;text-align:left" onclick="cards('all')"><b>&#127942; Ujian Akhir</b><br><small>30 kartu acak dari semua materi</small></button>`}
 function progress(){const ok=l=>l.filter(x=>S.p[x.k]?.box>0).length,hard=ITEMS.filter(x=>S.p[x.k]?.box===0);
  const bar=(label,l)=>`<p>${label}: <b>${ok(l)}/${l.length}</b><progress value="${ok(l)}" max="${l.length}" style="width:100%"></progress></p>`;
  $('#app').innerHTML=`<div class="card"><h3>Progres</h3>${bar('Total',ITEMS)}${WEEKS.map((w,n)=>bar('Minggu '+(n+1)+' '+w,ITEMS.filter(x=>Math.floor(x.d/6)===n))).join('')}
