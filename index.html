@@ -14,10 +14,12 @@ button.p{background:#0b1f3a;color:#fff}button.g{background:#1b8a5a;color:#fff}bu
 .big{font-size:26px;font-weight:700;text-align:center;margin:20px 0}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd}
 nav a{flex:1;text-align:center;padding:10px 0;font-size:11px}
+.line{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0;border-top:1px solid #eee;font-size:14px}.id{color:#556}.en{cursor:pointer;font-weight:600}.hide .en:not(.show){background:#e8edf5;color:transparent;border-radius:8px;user-select:none}
 </style></head><body>
 <header><h1>🇺🇸 SpeakUS</h1><p id="stat"></p></header><main id="app"></main>
 <nav><a href="#">🏠<br>Materi</a><a href="#talk">&#128483;<br>Talk</a><a href="#fix">&#127919;<br>Fix</a><a href="#review">🔁<br>Ulang</a><a href="#prog">&#128200;<br>Progres</a><a href="#all">🔍<br>Semua</a><a href="#set">⚙️<br>Setting</a></nav>
 <script src="data.js"></script>
+<script src="stories.js"></script>
 <script>
 const $=s=>document.querySelector(s), KEY='speakus';
 const ITEMS=DAYS.flatMap(([,t],d)=>t.trim().split('\n').map((l,i)=>{const [en,id,ex]=l.split('|');return{k:d+'-'+i,d,en,id,ex}}));
@@ -45,6 +47,7 @@ function route(){stop();const h=location.hash.slice(1),[v,a]=h.split('/'),app=$(
   app.innerHTML=`<h3>Hari ${dn(d)}: ${DAYS[d][0]}</h3><div class="row"><button class="p" onclick="cards(${d})">🃏 Latihan kartu</button><button id="pl" onclick="playAll(${d})">▶️ Putar semua</button></div><div class="row"><button onclick="location.hash='shadow/${d}'">&#127908; Shadowing</button><button onclick="location.hash='qa/${d}'">&#128172; Tanya jawab</button></div><br>`+list.map(item).join('')}
  else if(v==='cards')card();
  else if(v==='talk')talk();
+ else if(v==='read')a===undefined?stories():story(+a);
  else if(v==='fix')fixPage();
  else if(v==='shadow'){sh={d:+a,i:0};shadow()}
  else if(v==='qa'){qa={d:+a,i:0};quiz()}
@@ -57,7 +60,7 @@ function route(){stop();const h=location.hash.slice(1),[v,a]=h.split('/'),app=$(
   <b>Kecepatan</b><div class="row"><input type="range" min="0.6" max="1.2" step="0.1" value="${S.rate}" onchange="S.rate=+this.value;save();say('This is my speaking speed.')"></div></div>
   <div class="card"><b>Cadangan progres</b><div class="row"><button onclick="backup()">⬇️ Simpan</button><button onclick="$('#f').click()">⬆️ Pulihkan</button></div><input id="f" type="file" accept=".json" hidden onchange="restore(this.files[0])"></div>`}
  else if(v==='prog')progress();
- else app.innerHTML=WEEKS.map((w,n)=>`<h3>Minggu ${n+1}: ${w}</h3>`+DAYS.slice(n*6,n*6+6).map(([title],j)=>{const d=n*6+j,l=ITEMS.filter(x=>x.d===d),ok=l.filter(x=>S.p[x.k]?.box>0).length;
+ else app.innerHTML=`<a class="card" href="#read"><b>&#128214; Reading Shadow</b><br><small>Cerita Indonesia &#8596; English, ucapkan dalam English</small></a>`+WEEKS.map((w,n)=>`<h3>Minggu ${n+1}: ${w}</h3>`+DAYS.slice(n*6,n*6+6).map(([title],j)=>{const d=n*6+j,l=ITEMS.filter(x=>x.d===d),ok=l.filter(x=>S.p[x.k]?.box>0).length;
   return `<a class="card" href="#day/${d}"><b>Hari ${dn(d)}: ${title}</b><br><small>${ok}/${l.length} hafal · latihan kartu ${S.done[d]||0}x</small></a>`}).join('')+
   `<button class="card" style="width:100%;text-align:left" onclick="cards('w${n}')"><b>&#128257; Hari ${dn(Math.min(n*6+5,DAYS.length-1))+1}: Review Minggu ${n+1}</b><br><small>Kartu acak dari materi minggu ini</small></button>`).join('')+
   `<button class="card" style="width:100%;text-align:left" onclick="cards('all')"><b>&#127942; Ujian Akhir</b><br><small>30 kartu acak dari semua materi</small></button>`}
@@ -275,6 +278,27 @@ function fixPage(){const list=[...(S.fix||[])].sort((a,b)=>(a.streak>=3)-(b.stre
     try{const o=await gem('You check an Indonesian learner\'s American English pronunciation. Listen to the audio and compare it with the target. "pass" is true only if all target words are said and clearly understandable; do not judge accent. "tip" is one short, simple English sentence.',[{role:'user',parts:[{text:'Target: '+f.text},wav(a)]}],obj({pass:{type:'BOOLEAN'},tip:STR}));
      if(!document.contains(out))return;info.textContent='';score(o.pass===true,o.tip)}
     catch(err){info.textContent=aiError(err)}})}})}
+// ---- Reading shadow ----
+const TENSE={past:'Masa lalu',present:'Masa kini',future:'Masa depan',mix:'Campuran'};
+function stories(){S.read=S.read||{};$('#app').innerHTML=Object.entries(TENSE).map(([k,label])=>`<h3>${label}</h3>`+STORIES.map(([title,tense],i)=>tense===k?`<a class="card" href="#read/${i}"><b>${title}</b><br><small>sudah dibaca ${S.read[i]||0}x</small></a>`:'').join('')).join('')}
+let lines=[],hidden=false;
+function story(i){const [title,tense,text]=STORIES[i];lines=[];
+ const body=text.trim().split(/\n\s*\n/).map(p=>`<div class="card">${p.split('\n').map(l=>{const [id,en]=l.split('|'),n=lines.push(en)-1;
+  return `<div id="l${n}"><div class="line"><div class="id">${id}</div><div class="en">${en}</div></div><div class="row"><button data-n="${n}" data-a="play">&#128266;</button><button data-n="${n}" data-a="slow">&#128034;</button><button data-n="${n}" data-a="mic">&#127897;</button></div><p data-res></p></div>`}).join('')}</div>`).join('');
+ $('#app').innerHTML=`<h3>${title}</h3><small>${TENSE[tense]}</small><div class="row"><button class="p" id="hid"></button><button id="all">&#9654;&#65039; Putar cerita</button></div><br><div id="story">${body}</div><p id="info"></p><div class="row"><button class="g" id="done">&#9989; Selesai dibaca</button><button onclick="location.hash='read'">&#11013; Cerita lain</button></div>`;
+ const mode=()=>{$('#story').className=hidden?'hide':'';$('#hid').innerHTML=hidden?'&#128065; Tampilkan English':'&#128584; Tutup English'};mode();
+ $('#hid').onclick=()=>{hidden=!hidden;$('#story').querySelectorAll('.en').forEach(e=>e.classList.remove('show'));mode()};
+ $('#story').onclick=e=>{const en=e.target.closest('.en');if(en){en.classList.toggle('show');return}
+  const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n,row=$('#l'+n),out=row.querySelector('[data-res]');
+  if(b.dataset.a!=='mic'){stop();$('#all').innerHTML='&#9654;&#65039; Putar cerita';return say(lines[n],b.dataset.a==='slow'?0.6:S.rate)}
+  out.after($('#info'));
+  listen(b,h=>{const r=compare(lines[n],h);row.querySelector('.en').classList.add('show');out.innerHTML=`<b>${r.pct}% tertangkap</b><br>${r.html}<br><small>Kedengarannya: "${h.replace(/</g,'&lt;')}"</small>`})};
+ $('#all').onclick=async()=>{const btn=$('#all');if(playing){stop();btn.innerHTML='&#9654;&#65039; Putar cerita';return}
+  if(rec)return;const my=playing=Date.now();btn.innerHTML='&#9209; Stop';touch();
+  for(let n=0;n<lines.length;n++){if(playing!==my)return;$('#l'+n).scrollIntoView({behavior:'smooth',block:'center'});await say(lines[n]);
+   await new Promise(r=>setTimeout(r,1000+lines[n].length*70))}
+  if(playing===my){playing=0;btn.innerHTML='&#9654;&#65039; Putar cerita'}};
+ $('#done').onclick=()=>{S.read=S.read||{};S.read[i]=(S.read[i]||0)+1;save();touch();location.hash='read'}}
 speechSynthesis.getVoices();onhashchange=route;route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
