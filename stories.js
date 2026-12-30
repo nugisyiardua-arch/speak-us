@@ -236,3 +236,215 @@ Aku sudah memakai tiga lapis baju.|{I've put} on three layers.
 Tapi jariku sudah mati rasa.|But my fingers {have gone} numb.
 Sebentar lagi aku masuk dan membuat cokelat panas.|I'll head inside and make some hot chocolate soon.`]
 );
+
+// Siaran radio & podcast (panjang)
+STORIES.push(
+["Radio: Naik Subway di New York","news",`
+Selamat pagi, New York, dan selamat datang di SpeakUS Radio.|Good morning, New York, and welcome to SpeakUS Radio.
+Hari ini kita bahas cara berkeliling kota tanpa menguras dompet.|Today we're talking about how to get around the city without draining your wallet.
+Kalau kamu orang baru, simak baik-baik.|If you're new in town, you'll want to stick around for this one.
+
+Satu kali naik subway atau bus lokal tarifnya tiga dolar.|A single ride on the subway or a local bus costs three dollars.
+Kamu tidak perlu beli tiket khusus.|There's no need to buy a special ticket.
+Cukup tap ponsel atau kartu bankmu di alat pembaca.|You can just tap your phone or your bank card on the reader.
+Tapi pastikan selalu pakai yang sama.|Just make sure you stick with the same one every time.
+
+Ini alasannya.|Here's why that matters.
+Dalam tujuh hari, kamu tidak akan membayar lebih dari tiga puluh lima dolar.|Over any seven-day period, you won't pay more than thirty-five dollars.
+Setelah mencapai batas itu, sisa perjalananmu gratis.|Once you hit that cap, the rest of your rides are free.
+Kalau bolak-balik antara ponsel dan kartu, hitungannya terpisah.|If you switch between your phone and your card, they're counted separately.
+
+Sekarang sedikit soal etika.|Now, a quick word on etiquette.
+Biarkan penumpang turun dulu sebelum kamu naik.|Let people get off before you try to squeeze in.
+Jangan menghalangi pintu, dan lepas ranselmu saat kereta penuh.|Don't block the doors, and take your backpack off when it's crowded.
+Kalau ada gerbong kosong saat jam sibuk, biasanya ada alasannya.|If a car is empty during rush hour, there's usually a reason for it.
+
+Terakhir, cek perubahan jadwal di akhir pekan.|Finally, check for service changes on weekends.
+Kereta sering dialihkan karena perbaikan.|Trains often get rerouted because of track work.
+Sekian dulu dari kami, semoga perjalananmu lancar.|That's all for now, and have a smooth ride.`],
+["Radio: Laporan Cuaca Musim Dingin","news",`
+Ini laporan cuaca pagimu.|Here's your morning weather update.
+Ini contoh siaran untuk latihan, bukan prakiraan sungguhan.|This is a practice broadcast, not a real forecast.
+Ambil kopimu, karena hari ini dingin sekali.|Grab your coffee, because it's a chilly one out there.
+
+Saat ini suhunya dua puluh delapan derajat Fahrenheit.|Right now it's twenty-eight degrees Fahrenheit.
+Itu sekitar minus dua derajat Celsius.|That's about minus two Celsius.
+Dengan angin kencang, rasanya jauh lebih dingin.|With the wind picking up, it feels even colder.
+
+Menjelang siang, awan akan mulai berdatangan.|Clouds will be rolling in around midday.
+Ada kemungkinan turun salju pada sore hari.|There's a good chance of snow later in the afternoon.
+Jalanan bisa jadi licin saat jam pulang kerja.|Roads could get slippery just in time for the evening commute.
+Beri waktu tambahan untuk perjalananmu.|Give yourself some extra time to get home.
+
+Berpakaianlah berlapis-lapis.|Your best bet is to dress in layers.
+Jangan lupa sarung tangan dan sepatu antiair.|Don't forget your gloves and a pair of waterproof boots.
+Kamu bisa melepas satu lapisan saat sudah di dalam ruangan.|You can always peel off a layer once you're indoors.
+
+Kalau kamu harus keluar malam ini, berhati-hatilah.|If you have to head out tonight, take it easy.
+Pantau pengumuman soal sekolah dan transportasi.|Keep an eye out for school and transit announcements.
+Tetap hangat, dan sampai jumpa di laporan berikutnya.|Stay warm, and we'll catch you at the next update.`],
+["Podcast: Belanja Cerdas","news",`
+Halo semuanya, selamat datang kembali.|Hey everyone, welcome back to the show.
+Hari ini kita bicara soal belanja di Amerika.|Today we're diving into shopping in America.
+Percayalah, ada beberapa hal yang bikin pendatang baru kaget.|Trust me, a few things tend to catch newcomers off guard.
+
+Pertama, harga di label biasanya belum termasuk pajak.|First off, the price on the tag usually doesn't include tax.
+Jadi totalnya di kasir bisa lebih mahal dari perkiraanmu.|So the total at the register might be higher than you expected.
+Besarnya pajak beda-beda tergantung negara bagian dan kota.|The rate varies from one state and city to another.
+
+Tapi ada kabar baik kalau kamu belanja di New York City.|There's good news, though, if you shop in New York City.
+Pakaian dan sepatu di bawah seratus sepuluh dolar per barang bebas pajak penjualan.|Clothes and shoes under a hundred and ten dollars per item are exempt from sales tax.
+Barang yang harganya pas seratus sepuluh atau lebih tetap kena pajak.|Anything priced at a hundred and ten or more still gets taxed.
+
+Selalu tanyakan kebijakan pengembalian barang.|Always ask about the return policy.
+Banyak toko memberi waktu beberapa minggu, tapi tidak semuanya.|Plenty of stores give you a few weeks, but not all of them do.
+Simpan struknya sampai kamu yakin.|Hang on to your receipt until you're sure you're keeping it.
+
+Satu tips lagi sebelum kita tutup.|One last tip before we wrap up.
+Jangan tergoda diskon untuk barang yang tidak kamu butuhkan.|Don't get sucked in by a sale on something you don't need.
+Diskon besar tetap saja pengeluaran.|A huge discount is still money out of your pocket.`],
+["Podcast: Hemat Biar Cukup","news",`
+Selamat datang di episode tentang mengatur uang.|Welcome to an episode all about managing your money.
+Hidup di kota besar itu mahal, tidak usah dipungkiri.|Living in a big city is expensive, there's no getting around it.
+Tapi ada cara supaya gajimu tidak menguap begitu saja.|Still, there are ways to keep your paycheck from vanishing.
+
+Mulai dari makanan.|Let's start with food.
+Masak di rumah jauh lebih murah daripada makan di luar.|Cooking at home is far cheaper than eating out.
+Coba siapkan bekal untuk beberapa hari sekaligus.|Try prepping lunch for a few days at a time.
+Merek toko sering sama bagusnya dengan merek terkenal.|Store brands are often just as good as the big names.
+
+Berikutnya, langganan bulanan.|Next up, subscriptions.
+Banyak orang membayar layanan yang sudah tidak mereka pakai.|A lot of people are paying for services they've stopped using.
+Luangkan sepuluh menit untuk mengecek rekeningmu.|Take ten minutes to go through your bank statement.
+Kalau tidak perlu, batalkan saja.|If you don't need it, cancel it.
+
+Usahakan punya dana darurat.|Do your best to build an emergency fund.
+Mulai dari jumlah kecil pun tidak apa-apa.|It's totally fine to start small.
+Yang penting konsisten.|What really counts is sticking with it.
+
+Ingat, berhemat bukan berarti tidak boleh bersenang-senang.|Remember, being frugal doesn't mean you can't have any fun.
+Taman, perpustakaan, dan acara komunitas sering kali gratis.|Parks, libraries, and community events are often free.
+Sampai ketemu minggu depan.|See you next week.`],
+["Radio: Jalan-jalan ke Museum","news",`
+Lagi cari kegiatan untuk hari libur?|Looking for something to do on your day off?
+Bagaimana kalau ke museum?|How about checking out a museum?
+Tidak harus mahal, asal kamu tahu triknya.|It doesn't have to cost a fortune if you know the ropes.
+
+Di Washington, museum-museum Smithsonian gratis.|In Washington, the Smithsonian museums are free.
+Jaraknya dekat sekali dari Virginia bagian utara.|They're just a short trip from Northern Virginia.
+Beberapa mungkin meminta tiket waktu kunjungan, jadi cek dulu sebelum berangkat.|Some may require a timed pass, so check before you head over.
+
+Di New York, ceritanya agak berbeda.|In New York, it's a slightly different story.
+Di Metropolitan Museum, tiket dewasa tiga puluh dolar.|At the Metropolitan Museum of Art, adult admission is thirty dollars.
+Tapi penduduk negara bagian New York boleh membayar semampunya.|However, New York State residents can pay what they wish.
+Bawa bukti alamatmu.|Bring something that shows your address.
+
+Begitu di dalam, jangan coba lihat semuanya sekaligus.|Once you're inside, don't try to see everything in one go.
+Pilih dua atau tiga bagian yang benar-benar menarik bagimu.|Pick two or three sections that really interest you.
+Pakai sepatu yang nyaman, karena kamu akan banyak berjalan.|Wear comfortable shoes, because you'll be on your feet a lot.
+
+Umumnya jangan menyentuh karya seni, dan perhatikan aturan soal foto.|As a rule, don't touch the artwork, and watch for signs about photos.
+Kalau penasaran soal sesuatu, tanya saja petugasnya.|If you're curious about something, just ask a staff member.
+Selamat berkeliling.|Enjoy your visit.`],
+["Podcast: Cari Teman di Amerika","news",`
+Pindah ke negara baru bisa terasa sepi.|Moving to a new country can get pretty lonely.
+Kalau kamu sedang merasakannya, kamu tidak sendirian.|If that's how you're feeling, you're far from alone.
+Hari ini kita bahas cara membangun pertemanan.|Today we're going to talk about building friendships.
+
+Orang Amerika sering terlihat sangat ramah sejak pertemuan pertama.|Americans often come across as very friendly right off the bat.
+Tapi obrolan ramah belum tentu berarti sudah akrab.|But friendly small talk doesn't necessarily mean you're close yet.
+Kalimat seperti "kapan-kapan nongkrong, ya" kadang cuma basa-basi.|A line like "we should hang out sometime" can just be politeness.
+
+Jadi, ambil inisiatif.|So take the initiative.
+Ajak dengan rencana yang jelas.|Suggest a specific plan.
+Misalnya, tanyakan apakah mereka mau minum kopi hari Sabtu.|For example, ask if they'd like to grab coffee on Saturday.
+Kalau mereka sibuk, jangan diambil hati.|If they're busy, don't take it personally.
+
+Cari kegiatan yang rutin, seperti kelas, klub olahraga, atau kerja sukarela.|Look for something regular, like a class, a sports club, or volunteering.
+Bertemu orang yang sama berulang kali membuat kedekatan tumbuh.|Seeing the same faces again and again is how bonds grow.
+
+Hormati juga ruang pribadi orang.|Respect people's personal space, too.
+Pertanyaan soal gaji atau berat badan biasanya dianggap tidak sopan.|Questions about salary or weight are usually considered rude.
+Jadilah pendengar yang baik, dan sisanya akan mengikuti.|Be a good listener, and the rest will follow.`],
+["Radio: Aman di Media Sosial","news",`
+Sekarang, segmen keamanan digital.|Up next, our digital safety segment.
+Penipu sering mengincar orang yang baru pindah.|Scammers often go after people who've just moved.
+Mari kita bahas cara melindungi dirimu.|Let's go over how to protect yourself.
+
+Waspadai tawaran kerja yang terlalu bagus untuk jadi kenyataan.|Be wary of job offers that sound too good to be true.
+Pemberi kerja yang sah tidak akan memintamu membayar supaya diterima.|A legitimate employer won't ask you to pay to get hired.
+Hati-hati juga dengan iklan sewa yang meminta uang sebelum kamu melihat tempatnya.|Watch out for rental ads that ask for money before you've seen the place.
+
+Kamu mungkin mendapat telepon yang mengaku dari pemerintah.|You might get a call from someone claiming to be with the government.
+Mereka terdengar mendesak dan bahkan mengancam.|They'll sound urgent and may even threaten you.
+Jangan panik, dan jangan beri informasi apa pun.|Don't panic, and don't hand over any information.
+Tutup telepon, lalu hubungi lembaganya lewat nomor resmi.|Hang up and contact the agency through its official number.
+
+Di media sosial, pikir dua kali sebelum mengunggah.|On social media, think twice before you post.
+Jangan membagikan alamat atau jadwal kerjamu secara terbuka.|Don't share your address or work schedule publicly.
+Tunggu sampai kamu pulang sebelum memamerkan foto jalan-jalan.|Wait until you're back home to show off your trip photos.
+
+Kalau sesuatu terasa janggal, percayai instingmu.|If something feels off, trust your gut.
+Lebih baik bertanya daripada menyesal.|It's always better to ask than to regret it later.`],
+["Radio: Malam Tahun Baru di Times Square","news",`
+Sebentar lagi kita mengucapkan selamat tinggal pada tahun ini.|We're about to say goodbye to another year.
+Banyak orang bermimpi menyaksikan bola diturunkan di Times Square.|Lots of people dream of watching the ball drop in Times Square.
+Sebelum berangkat, dengarkan dulu tips ini.|Before you head out, hear us out.
+
+Datanglah jauh lebih awal.|Show up way ahead of time.
+Orang mulai berkumpul berjam-jam sebelum tengah malam.|People start gathering many hours before midnight.
+Begitu kamu keluar dari area, belum tentu bisa masuk lagi.|Once you leave your spot, you may not be able to get back in.
+
+Bawa barang sesedikit mungkin.|Travel as light as you can.
+Tas besar biasanya tidak diizinkan.|Big bags generally aren't allowed.
+Toilet umum juga sangat terbatas.|Public restrooms are also extremely limited.
+Pakai baju berlapis, karena berdiri lama itu dingin sekali.|Bundle up, because standing around for hours gets freezing.
+
+Kalau itu terdengar berat, ada pilihan lain.|If that sounds like too much, you've got other options.
+Kamu bisa menonton dari rumah sambil makan enak bersama teman.|You could watch from home with good food and good friends.
+Jujur saja, itu juga menyenangkan.|Honestly, that's a great night too.
+
+Di mana pun kamu berada, tetap aman.|Wherever you end up, stay safe.
+Semoga tahun depan membawa hal-hal baik untukmu.|Here's hoping the new year brings you good things.`],
+["Podcast: Kenali Pemerintah Lokalmu","news",`
+Hari ini kita bahas politik, tapi yang ringan saja.|Today we're touching on politics, but we'll keep it light.
+Kita tidak memihak siapa pun.|We're not taking any sides.
+Kita cuma ingin tahu siapa mengurus apa.|We just want to figure out who's in charge of what.
+
+Amerika punya tiga tingkat pemerintahan.|The United States has three levels of government.
+Ada federal, negara bagian, dan lokal.|There's federal, state, and local.
+Masing-masing punya tanggung jawab sendiri.|Each one has its own responsibilities.
+
+Pemerintah federal mengurus hal seperti imigrasi dan pertahanan.|The federal government handles things like immigration and defense.
+Negara bagian mengatur banyak hal, termasuk surat izin mengemudi.|States run a lot of things, including driver's licenses.
+Itulah sebabnya aturan di New York bisa beda dengan di Virginia.|That's why the rules in New York can differ from those in Virginia.
+
+Pemerintah lokal paling terasa dalam keseharian.|Local government is what you'll feel most in daily life.
+Mereka mengurus sampah, taman, dan perpustakaan.|It takes care of trash pickup, parks, and libraries.
+Di New York, kamu bisa menghubungi tiga satu satu untuk melaporkan masalah yang tidak darurat.|In New York, you can call three one one to report non-emergency problems.
+Untuk keadaan darurat, tetap hubungi sembilan satu satu.|For emergencies, always call nine one one.
+
+Kalau rekan kerja mulai berdebat soal politik, kamu boleh tidak ikut.|If coworkers start arguing about politics, it's okay to stay out of it.
+Cukup bilang, "Aku masih belajar soal itu."|You can simply say, "I'm still learning about that."`],
+["Podcast: Makan di Luar dan Soal Tip","news",`
+Mari kita bahas salah satu hal yang paling membingungkan pendatang.|Let's tackle one of the most confusing things for newcomers.
+Ya, soal tip.|That's right, tipping.
+Entah kamu makan atau bekerja di restoran, kamu harus paham ini.|Whether you're dining out or working in a restaurant, you need to get this.
+
+Di restoran dengan pelayan, tamu biasanya memberi lima belas sampai dua puluh persen.|At a sit-down restaurant, guests usually leave fifteen to twenty percent.
+Banyak pelayan sangat bergantung pada uang itu.|Many servers depend heavily on that money.
+Di konter kopi, memberi tip biasanya sukarela.|At a coffee counter, tipping is usually optional.
+
+Periksa tagihanmu sebelum membayar.|Look over your bill before you pay.
+Untuk rombongan besar, tip kadang sudah dimasukkan.|For large groups, a tip is sometimes already included.
+Kamu tidak perlu membayarnya dua kali.|There's no need to pay it twice.
+
+Kalau kamu yang jadi pelayan, ada beberapa hal yang membantu.|If you're the one serving, a few habits can really help.
+Sapa tamu dengan cepat, walaupun kamu sedang sibuk.|Greet your guests quickly, even when you're swamped.
+Ulangi pesanan supaya tidak salah.|Repeat the order back to avoid mistakes.
+Senyum yang tulus sangat berarti.|A genuine smile goes a long way.
+
+Tip bukan cuma soal angka.|Tipping isn't just about the numbers.
+Itu bagian dari budaya pelayanan di sini.|It's part of the service culture over here.
+Itu saja untuk hari ini, selamat makan.|That's it for today, and enjoy your meal.`]
+);
