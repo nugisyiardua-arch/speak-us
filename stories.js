@@ -159,3 +159,80 @@ Nanti, waktu aku berdiri di New York, aku akan ingat hari ini.|Someday, when I'm
 Aku akan bangga karena tidak menyerah.|I'll be proud that I stuck with it.
 Dan aku akan bilang pada diriku sendiri bahwa semua ini sepadan.|And I'll tell myself it was all worth it.`]
 ];
+
+// Latihan tense: {present perfect}  [present continuous]
+STORIES.push(
+["Telepon dari Ibu","grammar",`
+Ibu meneleponku tadi malam saat aku baru sampai rumah.|Mom called me last night right after I got home.
+Dia bertanya, "Kamu sudah makan?"|She asked, "{Have you eaten} yet?"
+Aku bilang aku sudah makan dua kali hari ini.|I told her {I've already eaten} twice today.
+
+"Sekarang kamu lagi apa?" tanyanya.|"What [are you doing] right now?" she asked.
+"Aku lagi melipat cucian sambil ngobrol sama Ibu."|"[I'm folding] my laundry while [I'm talking] to you."
+Dia tertawa karena dulu aku tidak pernah melipat baju.|She laughed because I never folded my clothes back then.
+
+"Kamu sudah banyak berubah," katanya.|"{You've changed} a lot," she said.
+Mungkin dia benar.|Maybe she's right.
+Aku sudah belajar mengurus diriku sendiri.|{I've learned} to take care of myself.
+Dan aku masih belajar setiap hari.|And [I'm still learning] every single day.`],
+["Antrean Pagi yang Gila","grammar",`
+Pagi ini gila sekali.|This morning {has been} absolutely crazy.
+Kami sudah melayani lebih dari seratus pelanggan.|{We've served} over a hundred customers.
+Dan sekarang bahkan belum jam sepuluh.|And it isn't even ten yet.
+
+Saat ini antreannya masih bertambah panjang.|Right now the line [is still getting] longer.
+Rekanku sedang mengisi ulang susu oat.|My coworker [is restocking] the oat milk.
+Manajerku sedang menangani pelanggan yang kesal.|My manager [is dealing] with an upset customer.
+
+Aku belum istirahat sama sekali.|I {haven't taken} a single break.
+Tadi aku menumpahkan kopi ke celemekku.|I spilled coffee on my apron earlier.
+Untungnya, belum ada yang memperhatikan.|Luckily, nobody {has noticed}.`],
+["Kabar untuk Teman Lama","grammar",`
+Hai, sudah lama sekali kita tidak ngobrol!|Hey, we {haven't talked} in ages!
+Banyak yang terjadi sejak aku pindah.|A lot {has happened} since I moved.
+Aku menemukan kerja di bulan pertama.|I found a job in my first month.
+
+Sekarang aku tinggal dengan dua teman serumah.|Right now [I'm living] with two roommates.
+Aku juga sedang ikut kelas memasak di akhir pekan.|[I'm also taking] a cooking class on weekends.
+Minggu lalu aku membuat pai apel pertamaku.|Last week I made my first apple pie.
+
+Aku sudah bertemu banyak orang baik di sini.|{I've met} a lot of kind people here.
+Tapi aku belum menemukan sambal yang enak.|But I {haven't found} any good sambal.
+Kamu sendiri lagi sibuk apa akhir-akhir ini?|So what [are you working] on these days?`],
+["Kunci yang Hilang","grammar",`
+Aku rasa kunciku hilang.|I think {I've lost} my keys.
+Aku sudah memeriksa semua saku dua kali.|{I've checked} every pocket twice.
+Sekarang aku berdiri di depan pintu dalam udara dingin.|Now [I'm standing] outside my door in the cold.
+
+Tadi aku mampir ke supermarket.|I stopped by the grocery store earlier.
+Aku membayar, mengambil belanjaanku, lalu pergi.|I paid, grabbed my bags, and left.
+Mungkin aku meninggalkannya di kasir.|Maybe I left them at the register.
+
+Teman serumahku sedang dalam perjalanan pulang.|My roommate [is heading] home right now.
+Dia bilang dia sudah pernah mengalami hal yang sama.|She says {she's been} through the same thing.
+Aku belum pernah sebahagia ini mendengar suara mobilnya.|{I've never been} so happy to hear her car.`],
+["Evaluasi Tiga Bulan","grammar",`
+Kemarin manajerku memanggilku ke kantornya.|Yesterday my manager called me into her office.
+Awalnya aku sangat gugup.|At first I felt really nervous.
+Aku pikir aku melakukan kesalahan.|I thought I did something wrong.
+
+"Kamu sudah bekerja di sini tiga bulan," katanya.|"{You've worked} here for three months," she said.
+"Aku memperhatikan kemajuanmu."|"{I've noticed} your progress."
+"Sekarang kami sedang mencari kepala shift baru."|"Right now [we're looking] for a new shift lead."
+
+Aku belum memberikan jawaban.|I {haven't given} her an answer.
+Aku masih memikirkannya.|[I'm still thinking] it over.
+Ini kesempatan terbesar yang pernah kudapat.|It's the biggest opportunity {I've ever had}.`],
+["Salju Pertama","grammar",`
+Lihat, salju sedang turun!|Look, [it's snowing]!
+Aku belum pernah melihat salju sungguhan sebelumnya.|{I've never seen} real snow before.
+Aku hanya melihatnya di film.|I only saw it in movies.
+
+Anak-anak sedang membuat boneka salju di seberang jalan.|The kids across the street [are building] a snowman.
+Tetanggaku sedang membersihkan jalan masuk rumahnya.|My neighbor [is shoveling] his driveway.
+Aku sedang merekam semuanya untuk keluargaku.|[I'm recording] everything for my family.
+
+Aku sudah memakai tiga lapis baju.|{I've put} on three layers.
+Tapi jariku sudah mati rasa.|But my fingers {have gone} numb.
+Sebentar lagi aku masuk dan membuat cokelat panas.|I'll head inside and make some hot chocolate soon.`]
+);

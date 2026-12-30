@@ -15,6 +15,7 @@ button.p{background:#0b1f3a;color:#fff}button.g{background:#1b8a5a;color:#fff}bu
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd}
 nav a{flex:1;text-align:center;padding:10px 0;font-size:11px}
 .line{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0;border-top:1px solid #eee;font-size:14px}.id{color:#556}.en{cursor:pointer;font-weight:600}.hide .en:not(.show){background:#e8edf5;color:transparent;border-radius:8px;user-select:none}
+mark{color:inherit;border-radius:4px;padding:0 2px}.pp{background:#ffe08a}.pc{background:#bfe3ff}.hide .en:not(.show) mark{background:none}
 </style></head><body>
 <header><h1>🇺🇸 SpeakUS</h1><p id="stat"></p></header><main id="app"></main>
 <nav><a href="#">🏠<br>Materi</a><a href="#talk">&#128483;<br>Talk</a><a href="#fix">&#127919;<br>Fix</a><a href="#review">🔁<br>Ulang</a><a href="#prog">&#128200;<br>Progres</a><a href="#all">🔍<br>Semua</a><a href="#set">⚙️<br>Setting</a></nav>
@@ -279,13 +280,15 @@ function fixPage(){const list=[...(S.fix||[])].sort((a,b)=>(a.streak>=3)-(b.stre
      if(!document.contains(out))return;info.textContent='';score(o.pass===true,o.tip)}
     catch(err){info.textContent=aiError(err)}})}})}
 // ---- Reading shadow ----
-const TENSE={past:'Masa lalu',present:'Masa kini',future:'Masa depan',mix:'Campuran'};
+const TENSE={past:'Masa lalu',present:'Masa kini',future:'Masa depan',mix:'Campuran',grammar:'Present Perfect &amp; Continuous'};
+const GUIDE=`<div class="card"><p><mark class="pp">Present perfect</mark> have/has + V3: sudah atau pernah, masih nyambung ke sekarang. <i>I've lost my keys.</i></p><p><mark class="pc">Present continuous</mark> am/is/are + V-ing: sedang berlangsung sekarang atau belakangan ini. <i>I'm folding my laundry.</i></p><small>Waktu yang sudah selesai (yesterday, last week) pakai past biasa: <i>I lost my keys yesterday.</i></small></div>`;
+const hl=s=>s.replace(/\{([^}]*)\}/g,'<mark class="pp">$1</mark>').replace(/\[([^\]]*)\]/g,'<mark class="pc">$1</mark>');
 function stories(){S.read=S.read||{};$('#app').innerHTML=Object.entries(TENSE).map(([k,label])=>`<h3>${label}</h3>`+STORIES.map(([title,tense],i)=>tense===k?`<a class="card" href="#read/${i}"><b>${title}</b><br><small>sudah dibaca ${S.read[i]||0}x</small></a>`:'').join('')).join('')}
 let lines=[],hidden=false;
 function story(i){const [title,tense,text]=STORIES[i];lines=[];
- const body=text.trim().split(/\n\s*\n/).map(p=>`<div class="card">${p.split('\n').map(l=>{const [id,en]=l.split('|'),n=lines.push(en)-1;
-  return `<div id="l${n}"><div class="line"><div class="id">${id}</div><div class="en">${en}</div></div><div class="row"><button data-n="${n}" data-a="play">&#128266;</button><button data-n="${n}" data-a="slow">&#128034;</button><button data-n="${n}" data-a="mic">&#127897;</button></div><p data-res></p></div>`}).join('')}</div>`).join('');
- $('#app').innerHTML=`<h3>${title}</h3><small>${TENSE[tense]}</small><div class="row"><button class="p" id="hid"></button><button id="all">&#9654;&#65039; Putar cerita</button></div><br><div id="story">${body}</div><p id="info"></p><div class="row"><button class="g" id="done">&#9989; Selesai dibaca</button><button onclick="location.hash='read'">&#11013; Cerita lain</button></div>`;
+ const body=text.trim().split(/\n\s*\n/).map(p=>`<div class="card">${p.split('\n').map(l=>{const [id,en]=l.split('|'),n=lines.push(en.replace(/[{}\[\]]/g,''))-1;
+  return `<div id="l${n}"><div class="line"><div class="id">${id}</div><div class="en">${hl(en)}</div></div><div class="row"><button data-n="${n}" data-a="play">&#128266;</button><button data-n="${n}" data-a="slow">&#128034;</button><button data-n="${n}" data-a="mic">&#127897;</button></div><p data-res></p></div>`}).join('')}</div>`).join('');
+ $('#app').innerHTML=`<h3>${title}</h3><small>${TENSE[tense]}</small><div class="row"><button class="p" id="hid"></button><button id="all">&#9654;&#65039; Putar cerita</button></div><br>${tense==='grammar'?GUIDE:''}<div id="story">${body}</div><p id="info"></p><div class="row"><button class="g" id="done">&#9989; Selesai dibaca</button><button onclick="location.hash='read'">&#11013; Cerita lain</button></div>`;
  const mode=()=>{$('#story').className=hidden?'hide':'';$('#hid').innerHTML=hidden?'&#128065; Tampilkan English':'&#128584; Tutup English'};mode();
  $('#hid').onclick=()=>{hidden=!hidden;$('#story').querySelectorAll('.en').forEach(e=>e.classList.remove('show'));mode()};
  $('#story').onclick=e=>{const en=e.target.closest('.en');if(en){en.classList.toggle('show');return}
